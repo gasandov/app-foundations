@@ -15,4 +15,3 @@ Recetas stores all data on the device and works fully without an account. Signin
 - We need an on-device database for iOS, Android and web, and a sync method (open decision in the spec).
 - Server features (CHEF, import) can be called without an account, so they need abuse protection (open decision in the spec).
 - Uninstalling the app without signing in loses the data; the app should say so in Ajustes.
-- This is the default for future apps in this monorepo unless an app's spec says otherwise.
