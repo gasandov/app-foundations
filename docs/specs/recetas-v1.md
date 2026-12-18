@@ -51,7 +51,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Units:** convert within a family (g↔kg, ml↔l) and show the most readable one. Grocery totals add only compatible units; incompatible ones are listed separately.
 - **Grocery list:** regenerated when the menu changes; ticked items and extras are kept.
 - **CHEF:** suggests a menu using saved recipes first, then new ones; new recipes are saved only if the user accepts them. CHEF answers in Spanish. Daily usage limit per user to control cost. CHEF talks to models through one provider interface with two implementations, Claude Haiku 5.5 and Cloudflare Workers AI, selectable in settings ([0006](../decisions/0006-chef-ai-providers.md)).
-- **Import (assisted, [0007](../decisions/0007-assisted-import.md)):** the app never scrapes Instagram or Facebook. The user provides the link plus one of: caption text (pasted), a screenshot (read by the AI model's vision), or the saved video (audio transcribed). The AI turns it into ingredients and steps. If nothing usable comes out, show "Captura la receta manualmente". The draft is always reviewed by the user before saving.
+- **Import (assisted, [0007](../decisions/0007-assisted-import.md)):** the app never scrapes Instagram or Facebook. The user provides the link plus one of: caption text (pasted), a screenshot (read by the AI model's vision), or the saved video (audio transcribed). Video audio is transcribed with Cloudflare Workers AI Whisper (free daily allowance, about 240 audio minutes a day). The AI turns it into ingredients and steps. If nothing usable comes out, show "Captura la receta manualmente". The draft is always reviewed by the user before saving.
 - **Empty states:** no recipes, empty menu, empty grocery list, CHEF unavailable or daily limit reached, import failed.
 - **Offline:** online only for v1, except the grocery list, which stays viewable offline.
 - **Language and units:** Mexican Spanish (e.g. "jitomate", "comida"). Grams and millilitres are the main units; tazas and cucharadas are kept when a recipe uses them.
@@ -61,9 +61,8 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 
 ## Open decisions
 1. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (chosen before the sync milestone).
-2. **Audio transcription for video imports:** proposed Cloudflare Workers AI Whisper (free daily allowance covers about 240 audio minutes a day). Waiting for the owner's OK.
 
-Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list.
+Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription.
 
 ## Out of scope
 Nutrition facts, sharing recipes between users, store price lookup or online ordering, any language other than Spanish, publishing to app stores (optional, later).

@@ -13,7 +13,7 @@ The original idea read a post's caption, then its first comments, then its audio
 3. **Our own scraper** — automatic, against Meta's terms, fragile, public code.
 
 ## Decision
-Assisted import.
+Assisted import. Video audio is transcribed with Cloudflare Workers AI Whisper (free daily allowance).
 
 ## Consequences
 No comment reading. Import needs AI vision (screenshots) and speech-to-text (videos). Uploaded media is deleted after processing. Revisit if Meta offers a suitable API.
