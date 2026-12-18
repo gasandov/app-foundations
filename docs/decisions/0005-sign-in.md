@@ -16,4 +16,4 @@ Recetas needs user accounts (personal use first, other users later). The backend
 Better Auth on Cloudflare. Google sign-in now. Sign in with Apple once the owner has an Apple Developer membership (US$99/year), which it requires.
 
 ## Consequences
-We own session handling and must keep the library updated. The same setup is reusable in future apps.
+Sign-in is optional (see 0008): it is only used to sync across devices. We own session handling and must keep the library updated. The same setup is reusable in future apps.

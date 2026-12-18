@@ -7,6 +7,8 @@
 Let one person (later, many) keep their recipes in one place, plan the week's meals in a few taps, and walk into the store with a complete grocery list. An AI agent, CHEF, can suggest a full week on demand, and recipes can be imported from Instagram and Facebook posts.
 
 ## User stories
+- As a user, I can use the whole app right away, with no sign-up or sign-in. My data stays on my device.
+- As a user, I can optionally sign in to sync my recipes, favorites and menus across my devices.
 - As a user, I can add, edit and delete recipes, each with ingredients, steps, cuisine, course and the number of servings the quantities make.
 - As a user, I can filter recipes by cuisine, ingredient, course and favorites, and search by name.
 - As a user, I can mark recipes as favorites and see them in one list.
@@ -30,10 +32,10 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 | **Lista de compras** | Ingredients for the week, grouped by store section, with totals; tick off; add extra items |
 | **CHEF** | Chat with CHEF; generate a week with preferences (cuisines, days, servings, restrictions) |
 | **Importar receta** | Share or paste a link, then add the caption text, a screenshot or the saved video; draft for review or "Captura la receta manualmente" |
-| **Cuenta** | Sign in with Google (Apple later), sign out, preferences, CHEF model switch |
+| **Ajustes** | Preferences, CHEF model switch, and an optional "Sincronizar entre dispositivos" section to sign in with Google (Apple later) or sign out |
 
 ## Data
-All records carry `user_id` so sharing with other users later needs no migration.
+**Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives in a database on the device and the app works fully without an account. Every record has a client-generated UUID and `updated_at`, so it can sync later without conflicts over IDs. `user_id` is empty until the user signs in; on first sign-in, local data is uploaded and linked to the account.
 
 - **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (R2 key), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
@@ -53,10 +55,13 @@ All records carry `user_id` so sharing with other users later needs no migration
 - **Empty states:** no recipes, empty menu, empty grocery list, CHEF unavailable or daily limit reached, import failed.
 - **Offline:** online only for v1, except the grocery list, which stays viewable offline.
 - **Language and units:** Mexican Spanish (e.g. "jitomate", "comida"). Grams and millilitres are the main units; tazas and cucharadas are kept when a recipe uses them.
-- **Sign-in:** Better Auth on Cloudflare with Google; Sign in with Apple is added once the owner has an Apple Developer membership ([0005](../decisions/0005-sign-in.md)).
+- **Sign-in is optional** and only needed to sync across devices. Never block a screen behind sign-in. Better Auth on Cloudflare with Google; Sign in with Apple is added once the owner has an Apple Developer membership ([0005](../decisions/0005-sign-in.md)).
+- **Sync:** when signed in, changes sync with D1 in the background; on conflict, the most recent `updated_at` wins per record. Signing out keeps the local data.
 
 ## Open decisions
-1. **Audio transcription for video imports:** proposed Cloudflare Workers AI Whisper (free daily allowance covers about 240 audio minutes a day). Waiting for the owner's OK.
+1. **CHEF and import without an account:** these run on our server and cost money, so they need some protection from abuse if anyone can call them. Waiting for the owner's choice.
+2. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (chosen before the sync milestone).
+3. **Audio transcription for video imports:** proposed Cloudflare Workers AI Whisper (free daily allowance covers about 240 audio minutes a day). Waiting for the owner's OK.
 
 Decided on 2026-12-18: sign-in (0005), CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list.
 
@@ -64,11 +69,12 @@ Decided on 2026-12-18: sign-in (0005), CHEF's AI providers (0006), import approa
 Nutrition facts, sharing recipes between users, store price lookup or online ordering, any language other than Spanish, publishing to app stores (optional, later).
 
 ## Milestones
-1. Core app: sign-in, recipes, filters, favorites, scaling, weekly menu, grocery list.
+1. Core app, on-device only with no account: recipes, filters, favorites, scaling, weekly menu, grocery list.
 2. CHEF agent with the provider switch.
-3. Assisted import from Instagram and Facebook (needs the transcription decision for videos).
-4. Later: Recetas as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
-5. Later: Sign in with Apple, once the Apple Developer membership exists.
+3. Optional sign-in (Google) and sync across devices.
+4. Assisted import from Instagram and Facebook (needs the transcription decision for videos).
+5. Later: Recetas as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
+6. Later: Sign in with Apple, once the Apple Developer membership exists.
 
 ## Tasks
 Filled in by `plan-feature` after approval.
