@@ -81,13 +81,14 @@ Proposed defaults (owner to confirm or change; each becomes a decision record):
 - **Navigation:** Expo Router (Expo's default).
 - **Tests:** Jest with `jest-expo` (Expo's default).
 - **Lint and format:** ESLint (Expo config) + Prettier.
-- **UI styling:** plain React Native styles with a small shared theme, no UI library for v1.
+- **UI components:** gluestack-ui v5 (chosen by the owner on 2026-12-18), Tailwind-style classes, components copied into the repo via its CLI. Styling engine still to confirm: Uniwind (stable) or NativeWind 5 pinned to its release candidate until stable.
+- **Animations:** Reanimated (Expo's standard).
 - **Spanish strings:** one typed strings module (`src/i18n/es.ts`); no translation library, since the app is Spanish only.
 
 ### Milestone 1: core app, on-device, no account
 Each task is one PR. The app works offline throughout, since all data is on the device.
 
-- [ ] **1. Scaffold the app.** `apps/recetas` Expo app (TypeScript, Expo Router) inside pnpm workspaces; tabs Recetas, Menú, Lista de compras, Ajustes with placeholder screens; Spanish strings module; lint, type check and Jest wired into CI. *Done when:* the app opens on a phone (Expo Go) and web, and CI runs lint, types and tests.
+- [ ] **1. Scaffold the app.** `apps/recetas` Expo app (TypeScript, Expo Router) inside pnpm workspaces; tabs Recetas, Menú, Lista de compras, Ajustes with placeholder screens; Spanish strings module; gluestack-ui set up with a shared theme; lint, type check and Jest wired into CI. *Done when:* the app opens on a phone (Expo Go) and web, and CI runs lint, types and tests.
 - [ ] **2. Data store.** TinyBase store and schema for recipes, recipe ingredients, ingredients, favorites, menus, menu items and grocery items; persisted with expo-sqlite on phones and browser storage on web; UUID helper; a few sample recipes on first launch. *Tests:* schema, create/read/update/delete helpers.
 - [ ] **3. Scaling and units logic.** Pure functions: scale quantities by servings, skip "al gusto" lines, convert g↔kg and ml↔l, keep tazas/cucharadas, round per unit. *Tests:* the 500 g → 4 servings → 1 kg for 8 example, rounding, eggs/pieces, mixed units.
 - [ ] **4. Recipe list and detail.** Recetas list with search by name; Detalle de receta with "Porciones" selector showing scaled ingredients and steps. *Manual check:* list, open, change servings.
