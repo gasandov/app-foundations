@@ -56,14 +56,14 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Offline:** online only for v1, except the grocery list, which stays viewable offline.
 - **Language and units:** Mexican Spanish (e.g. "jitomate", "comida"). Grams and millilitres are the main units; tazas and cucharadas are kept when a recipe uses them.
 - **Sign-in is optional** and only needed to sync across devices. Never block a screen behind sign-in. Better Auth on Cloudflare with Google; Sign in with Apple is added once the owner has an Apple Developer membership ([0005](../decisions/0005-sign-in.md)).
+- **AI features without an account:** CHEF and import are open to everyone, no sign-in needed. The server applies a daily limit per device (anonymous device ID generated on first launch) and checks requests with Cloudflare Turnstile (free, invisible bot check). Limit values live in configuration so the owner can change them.
 - **Sync:** when signed in, changes sync with D1 in the background; on conflict, the most recent `updated_at` wins per record. Signing out keeps the local data.
 
 ## Open decisions
-1. **CHEF and import without an account:** these run on our server and cost money, so they need some protection from abuse if anyone can call them. Waiting for the owner's choice.
-2. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (chosen before the sync milestone).
-3. **Audio transcription for video imports:** proposed Cloudflare Workers AI Whisper (free daily allowance covers about 240 audio minutes a day). Waiting for the owner's OK.
+1. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (chosen before the sync milestone).
+2. **Audio transcription for video imports:** proposed Cloudflare Workers AI Whisper (free daily allowance covers about 240 audio minutes a day). Waiting for the owner's OK.
 
-Decided on 2026-12-18: sign-in (0005), CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list.
+Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list.
 
 ## Out of scope
 Nutrition facts, sharing recipes between users, store price lookup or online ordering, any language other than Spanish, publishing to app stores (optional, later).
