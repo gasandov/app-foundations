@@ -60,7 +60,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Sync:** when signed in, changes sync with D1 in the background; on conflict, the most recent `updated_at` wins per record. Signing out keeps the local data.
 
 ## Open decisions
-1. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (chosen before the sync milestone).
+1. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (the database is chosen before building the core app; it must make sync possible later).
 
 Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription.
 
@@ -71,7 +71,7 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 1. Core app, on-device only with no account: recipes, filters, favorites, scaling, weekly menu, grocery list.
 2. CHEF agent with the provider switch.
 3. Optional sign-in (Google) and sync across devices.
-4. Assisted import from Instagram and Facebook (needs the transcription decision for videos).
+4. Assisted import from Instagram and Facebook.
 5. Later: Recetas as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
 6. Later: Sign in with Apple, once the Apple Developer membership exists.
 
