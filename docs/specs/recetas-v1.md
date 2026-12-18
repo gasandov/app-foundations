@@ -1,7 +1,7 @@
 # Recetas — v1 spec
 
-- **Status:** Draft
-- **Owner approval:** pending
+- **Status:** Approved
+- **Owner approval:** 2026-12-18 (PRs 2 and 3 merged)
 
 ## Goal
 Let one person (later, many) keep their recipes in one place, plan the week's meals in a few taps, and walk into the store with a complete grocery list. An AI agent, CHEF, can suggest a full week on demand, and recipes can be imported from Instagram and Facebook posts.
@@ -37,7 +37,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 ## Data
 **Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives on the device in a TinyBase store (expo-sqlite on phones, browser storage on web, [0009](../decisions/0009-tinybase-sync.md)) and the app works fully without an account. Every record has a client-generated UUID. On first sign-in, local data is merged into the user's sync room on Cloudflare Durable Objects.
 
-- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (R2 key), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
+- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (local file on device; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
 - **ingredient**: canonical name, store section; used to merge the grocery list and power the ingredient filter.
 - **favorite**: user_id, recipe_id.
@@ -74,4 +74,28 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 6. Later: Sign in with Apple, once the Apple Developer membership exists.
 
 ## Tasks
-Filled in by `plan-feature` after approval.
+
+### Tooling to confirm before task 1
+Proposed defaults (owner to confirm or change; each becomes a decision record):
+- **Package manager / workspaces:** pnpm workspaces (free, fast, standard for monorepos).
+- **Navigation:** Expo Router (Expo's default).
+- **Tests:** Jest with `jest-expo` (Expo's default).
+- **Lint and format:** ESLint (Expo config) + Prettier.
+- **UI styling:** plain React Native styles with a small shared theme, no UI library for v1.
+- **Spanish strings:** one typed strings module (`src/i18n/es.ts`); no translation library, since the app is Spanish only.
+
+### Milestone 1: core app, on-device, no account
+Each task is one PR. The app works offline throughout, since all data is on the device.
+
+- [ ] **1. Scaffold the app.** `apps/recetas` Expo app (TypeScript, Expo Router) inside pnpm workspaces; tabs Recetas, Menú, Lista de compras, Ajustes with placeholder screens; Spanish strings module; lint, type check and Jest wired into CI. *Done when:* the app opens on a phone (Expo Go) and web, and CI runs lint, types and tests.
+- [ ] **2. Data store.** TinyBase store and schema for recipes, recipe ingredients, ingredients, favorites, menus, menu items and grocery items; persisted with expo-sqlite on phones and browser storage on web; UUID helper; a few sample recipes on first launch. *Tests:* schema, create/read/update/delete helpers.
+- [ ] **3. Scaling and units logic.** Pure functions: scale quantities by servings, skip "al gusto" lines, convert g↔kg and ml↔l, keep tazas/cucharadas, round per unit. *Tests:* the 500 g → 4 servings → 1 kg for 8 example, rounding, eggs/pieces, mixed units.
+- [ ] **4. Recipe list and detail.** Recetas list with search by name; Detalle de receta with "Porciones" selector showing scaled ingredients and steps. *Manual check:* list, open, change servings.
+- [ ] **5. Create, edit and delete recipes.** Nueva receta / Editar receta form: title, cuisine, course, base servings, times, ingredient rows (quantity, unit, name, note, "al gusto"), steps, photo from camera or gallery (stored on device), source link; delete with confirmation. *Tests:* form validation.
+- [ ] **6. Filters and favorites.** Filters by cocina, ingrediente, tiempo, tipo de plato and favoritas; favorite toggle; Favoritas list. *Tests:* filter logic.
+- [ ] **7. Weekly menu.** Menú semanal: week view, comida by default with desayuno/cena switchable in Ajustes; add a recipe with servings and course (plato fuerte, guarnición, postre…); move and remove dishes; change week. *Manual check:* plan a full week.
+- [ ] **8. Grocery list logic.** Build the list from the week's menu: scale each dish, merge the same ingredient, add compatible units, list incompatible ones separately, group by store section; keep ticked items and extras when the menu changes. *Tests:* merging, units, regeneration.
+- [ ] **9. Grocery list screen.** Lista de compras grouped by section; tick off; add extra items; clear ticked. *Manual check:* full shopping flow, airplane mode.
+- [ ] **10. Web hosting.** Deploy the web build to Cloudflare (static assets) from `main`. Needs the owner's Cloudflare account and a deploy token stored as a GitHub secret. *Done when:* the web app loads from a Cloudflare URL.
+
+Milestones 2–6 are planned when milestone 1 is done.
