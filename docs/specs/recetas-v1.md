@@ -35,7 +35,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 | **Ajustes** | Preferences, CHEF model switch, and an optional "Sincronizar entre dispositivos" section to sign in with Google (Apple later) or sign out |
 
 ## Data
-**Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives in a database on the device and the app works fully without an account. Every record has a client-generated UUID and `updated_at`, so it can sync later without conflicts over IDs. `user_id` is empty until the user signs in; on first sign-in, local data is uploaded and linked to the account.
+**Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives on the device in a TinyBase store (expo-sqlite on phones, browser storage on web, [0009](../decisions/0009-tinybase-sync.md)) and the app works fully without an account. Every record has a client-generated UUID. On first sign-in, local data is merged into the user's sync room on Cloudflare Durable Objects.
 
 - **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (R2 key), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
@@ -57,12 +57,10 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Language and units:** Mexican Spanish (e.g. "jitomate", "comida"). Grams and millilitres are the main units; tazas and cucharadas are kept when a recipe uses them.
 - **Sign-in is optional** and only needed to sync across devices. Never block a screen behind sign-in. Better Auth on Cloudflare with Google; Sign in with Apple is added once the owner has an Apple Developer membership ([0005](../decisions/0005-sign-in.md)).
 - **AI features without an account:** CHEF and import are open to everyone, no sign-in needed. The server applies a daily limit per device (anonymous device ID generated on first launch) and checks requests with Cloudflare Turnstile (free, invisible bot check). Limit values live in configuration so the owner can change them.
-- **Sync:** when signed in, changes sync with D1 in the background; on conflict, the most recent `updated_at` wins per record. Signing out keeps the local data.
+- **Sync:** when signed in, TinyBase syncs changes in the background through a Cloudflare Durable Object for that user; TinyBase's CRDT resolves conflicts. Signing out keeps the local data.
 
 ## Open decisions
-1. **On-device database and sync method:** which library stores data on the phone and web and how it syncs (the database is chosen before building the core app; it must make sync possible later).
-
-Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription.
+None. Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription, TinyBase with Durable Objects for storage and sync (0009).
 
 ## Out of scope
 Nutrition facts, sharing recipes between users, store price lookup or online ordering, any language other than Spanish, publishing to app stores (optional, later).

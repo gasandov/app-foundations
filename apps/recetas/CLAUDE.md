@@ -11,4 +11,4 @@ Spanish-language app to store recipes, plan a weekly menu (manually or with the 
 - UI text is Spanish only (regional variant and units: see the spec's open decisions).
 - Quantity scaling and grocery-list aggregation are pure functions with unit tests.
 - Local-first: the app must work fully without an account. Never put a screen behind sign-in; sign-in exists only to sync across devices.
-- Records use client-generated UUIDs and `updated_at` so they can sync later.
+- Data lives in a TinyBase store with client-generated UUIDs; sync goes through Cloudflare Durable Objects ([0009](../../docs/decisions/0009-tinybase-sync.md)).
