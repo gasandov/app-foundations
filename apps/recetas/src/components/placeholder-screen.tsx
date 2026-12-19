@@ -1,5 +1,8 @@
-import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Heading } from '@/components/ui/heading';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 
 type PlaceholderScreenProps = {
   title: string;
@@ -9,17 +12,13 @@ type PlaceholderScreenProps = {
 /** Temporary screen body used until each tab gets its real content. */
 export function PlaceholderScreen({ title, message }: PlaceholderScreenProps) {
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-      <Text style={styles.message}>{message}</Text>
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <VStack space="md" className="p-6">
+        <Heading size="2xl" accessibilityRole="header">
+          {title}
+        </Heading>
+        <Text className="text-muted-foreground">{message}</Text>
+      </VStack>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700' },
-  message: { fontSize: 16, opacity: 0.7 },
-});
