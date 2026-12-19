@@ -5,7 +5,7 @@
 - **Decided by:** owner
 
 ## Context
-Recetas needs user accounts (personal use first, other users later). The backend is Cloudflare (0004), which has no built-in sign-in.
+The Recipes app needs user accounts (personal use first, other users later). The backend is Cloudflare (0004), which has no built-in sign-in.
 
 ## Options considered
 1. **Better Auth** — open-source library running in our Worker, users in D1. Free, no user cap.

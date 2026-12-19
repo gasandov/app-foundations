@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Recetas",
-    "slug": "recetas",
+    "slug": "recipes",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "recetas",
+    "scheme": "recipes",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
