@@ -1,6 +1,61 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Heading } from '@/components/ui/heading';
+import { Pressable } from '@/components/ui/pressable';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
+import { useValue } from '@/store/hooks';
+import { useAppStore } from '@/store/store-provider';
+
+type SettingSwitchProps = Readonly<{
+  label: string;
+  valueId: 'showBreakfast' | 'showDinner';
+}>;
+
+/** A labeled on/off setting saved in the store; the whole row toggles it. */
+function SettingSwitch({ label, valueId }: SettingSwitchProps) {
+  const store = useAppStore();
+  const value = useValue(valueId);
+  function toggle() {
+    store.setValue(valueId, !value);
+  }
+  return (
+    <Pressable
+      role="switch"
+      aria-checked={value}
+      aria-label={label}
+      onPress={toggle}
+      className="min-h-12 flex-row items-center justify-between gap-4 rounded-lg px-1 active:bg-muted/50 web:hover:bg-muted/50 web:focus-visible:ring-2 web:focus-visible:ring-primary"
+    >
+      <Text className="flex-1">{label}</Text>
+      {/* Only shows the state, drawn from theme colors: the row is the control. */}
+      <View
+        className={`h-7 w-12 justify-center rounded-full px-0.5 ${value ? 'items-end bg-primary' : 'items-start bg-muted-foreground'}`}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+      >
+        <View className="h-6 w-6 rounded-full bg-background" />
+      </View>
+    </Pressable>
+  );
+}
 
 export default function SettingsScreen() {
-  return <PlaceholderScreen title={es.settings.title} message={es.settings.empty} />;
+  const strings = es.settings;
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <VStack space="lg" className="w-full max-w-2xl self-center p-6">
+        <Heading size="2xl">{strings.title}</Heading>
+        <VStack space="sm">
+          <Heading size="lg">{strings.menuSection}</Heading>
+          <Text className="text-muted-foreground">{strings.menuHint}</Text>
+          <SettingSwitch label={strings.showBreakfast} valueId="showBreakfast" />
+          <SettingSwitch label={strings.showDinner} valueId="showDinner" />
+        </VStack>
+      </VStack>
+    </SafeAreaView>
+  );
 }

@@ -1,5 +1,6 @@
 import { createMergeableStore, type MergeableStore } from 'tinybase/with-schemas';
 
+import { MEALS } from '@/lib/menu';
 import { UNIT_CODES } from '@/lib/units';
 
 /**
@@ -8,7 +9,8 @@ import { UNIT_CODES } from '@/lib/units';
  * A MergeableStore is used from the start so that sync through Cloudflare
  * Durable Objects (decision 0009) can be added later without migrating data.
  * Every row id is a client-generated UUID, except `favorites`, whose row id
- * is the recipe id so a recipe can only be a favorite once.
+ * is the recipe id so a recipe can only be a favorite once, and `menus`, whose
+ * row id is made from its week (see `menuIdForWeek` and decision 0015).
  */
 export function createAppStore() {
   return createMergeableStore().setSchema(
@@ -56,7 +58,7 @@ export function createAppStore() {
         menuId: { type: 'string', default: '' },
         day: { type: 'number', default: 0 },
         // Shown as desayuno, comida and cena; comida is the default meal.
-        meal: { enum: ['breakfast', 'lunch', 'dinner'], default: 'lunch' },
+        meal: { enum: MEALS, default: 'lunch' },
         course: { type: 'string', default: '' },
         recipeId: { type: 'string', default: '' },
         servings: { type: 'number', default: 4 },
@@ -72,6 +74,9 @@ export function createAppStore() {
     },
     {
       sampleRecipesAdded: { type: 'boolean', default: false },
+      // Optional meals of the weekly menu, turned on in Ajustes; comida is always on.
+      showBreakfast: { type: 'boolean', default: false },
+      showDinner: { type: 'boolean', default: false },
     },
   );
 }

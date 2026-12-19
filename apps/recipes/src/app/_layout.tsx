@@ -20,6 +20,14 @@ export default function RootLayout() {
               <Stack.Screen name="recipes/[id]" options={{ title: '' }} />
               <Stack.Screen name="recipes/new" options={{ title: es.recipeForm.newTitle }} />
               <Stack.Screen name="recipes/edit/[id]" options={{ title: es.recipeForm.editTitle }} />
+              <Stack.Screen
+                name="menu/add"
+                options={{ title: es.dishForm.addTitle, headerBackTitle: es.tabs.menu }}
+              />
+              <Stack.Screen
+                name="menu/dish/[id]"
+                options={{ title: es.dishForm.editTitle, headerBackTitle: es.tabs.menu }}
+              />
             </Stack>
           </StoreProvider>
         </GluestackUIProvider>
