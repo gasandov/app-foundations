@@ -1,4 +1,4 @@
-import { createRecetasStore } from '../create-store';
+import { createAppStore } from '../create-store';
 import {
   addRecipe,
   deleteRecipe,
@@ -13,7 +13,7 @@ import { pastaInput, testDeps } from './helpers';
 
 describe('addRecipe and getRecipe', () => {
   it('saves a recipe and reads it back with ingredients and steps in order', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput({ cuisine: 'Italiana' }), testDeps());
 
     expect(getRecipe(store, id)).toEqual({
@@ -36,13 +36,13 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('trims the title', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput({ title: '  Sopa  ' }), testDeps());
     expect(getRecipe(store, id)?.title).toBe('Sopa');
   });
 
   it('rejects an empty title or non-positive servings', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ title: '  ' }))).toThrow();
     expect(() => addRecipe(store, pastaInput({ baseServings: 0 }))).toThrow();
     expect(() => addRecipe(store, pastaInput({ baseServings: Number.NaN }))).toThrow();
@@ -50,7 +50,7 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('rejects negative and infinite servings but accepts fractional ones', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ baseServings: -1 }))).toThrow();
     expect(() =>
       addRecipe(store, pastaInput({ baseServings: Number.POSITIVE_INFINITY })),
@@ -60,14 +60,14 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('does not write any row when validation fails', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ title: '' }))).toThrow();
     expect(store.getRowCount('recipeIngredients')).toBe(0);
     expect(store.getRowCount('recipeSteps')).toBe(0);
   });
 
   it('keeps zero minutes and fractional quantities as given', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(
       store,
       pastaInput({
@@ -86,7 +86,7 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('trims ingredient names but keeps unit and note as given', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(
       store,
       pastaInput({
@@ -108,7 +108,7 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('accepts a recipe with no ingredients and no steps', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput({ ingredients: [], steps: [] }), testDeps());
     const recipe = getRecipe(store, id);
     expect(recipe?.ingredients).toEqual([]);
@@ -116,14 +116,14 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('orders steps by numeric position, not by id or text', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const steps = Array.from({ length: 12 }, (_, i) => `Paso ${i + 1}`);
     const id = addRecipe(store, pastaInput({ steps }), testDeps());
     expect(getRecipe(store, id)?.steps).toEqual(steps);
   });
 
   it('orders children by position even if rows were stored out of order', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput({ ingredients: [], steps: [] }), testDeps());
     store.setRow('recipeSteps', 's-b', { recipeId: id, position: 1, text: 'Segundo' });
     store.setRow('recipeSteps', 's-a', { recipeId: id, position: 0, text: 'Primero' });
@@ -131,11 +131,11 @@ describe('addRecipe and getRecipe', () => {
   });
 
   it('returns undefined for an unknown id', () => {
-    expect(getRecipe(createRecetasStore(), 'missing')).toBeUndefined();
+    expect(getRecipe(createAppStore(), 'missing')).toBeUndefined();
   });
 
   it('lists recipes newest first', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const first = addRecipe(store, pastaInput(), deps);
     const second = addRecipe(store, pastaInput({ title: 'Arroz' }), deps);
@@ -145,7 +145,7 @@ describe('addRecipe and getRecipe', () => {
 
 describe('updateRecipe', () => {
   it('replaces fields, ingredients and steps and keeps createdAt', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
 
@@ -174,7 +174,7 @@ describe('updateRecipe', () => {
   });
 
   it('clears optional fields that the new input leaves out', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(
       store,
@@ -191,7 +191,7 @@ describe('updateRecipe', () => {
   });
 
   it('throws on invalid input and leaves the recipe unchanged', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     const before = getRecipe(store, id);
@@ -202,7 +202,7 @@ describe('updateRecipe', () => {
   });
 
   it('does not touch the ingredients and steps of other recipes', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     const other = addRecipe(store, pastaInput({ title: 'Arroz' }), deps);
@@ -216,7 +216,7 @@ describe('updateRecipe', () => {
   });
 
   it('keeps the favorite mark after an update', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     toggleFavorite(store, id, deps);
@@ -225,7 +225,7 @@ describe('updateRecipe', () => {
   });
 
   it('returns false for an unknown id and adds nothing', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(updateRecipe(store, 'missing', pastaInput())).toBe(false);
     expect(store.getRowCount('recipes')).toBe(0);
   });
@@ -233,7 +233,7 @@ describe('updateRecipe', () => {
 
 describe('deleteRecipe', () => {
   it('removes the recipe and everything that points to it', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     const other = addRecipe(store, pastaInput({ title: 'Arroz' }), deps);
@@ -252,11 +252,11 @@ describe('deleteRecipe', () => {
   });
 
   it('returns false for an unknown id', () => {
-    expect(deleteRecipe(createRecetasStore(), 'missing')).toBe(false);
+    expect(deleteRecipe(createAppStore(), 'missing')).toBe(false);
   });
 
   it('returns false when deleting the same recipe twice', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput(), testDeps());
     expect(deleteRecipe(store, id)).toBe(true);
     expect(deleteRecipe(store, id)).toBe(false);
@@ -266,7 +266,7 @@ describe('deleteRecipe', () => {
 
 describe('toggleFavorite', () => {
   it('marks and unmarks a recipe', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const id = addRecipe(store, pastaInput(), testDeps());
 
     expect(toggleFavorite(store, id)).toBe(true);
@@ -276,7 +276,7 @@ describe('toggleFavorite', () => {
   });
 
   it('stores the time the recipe was marked', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     toggleFavorite(store, id, deps);
@@ -284,7 +284,7 @@ describe('toggleFavorite', () => {
   });
 
   it('does not mark a recipe that does not exist', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(toggleFavorite(store, 'missing')).toBe(false);
     expect(store.getRowCount('favorites')).toBe(0);
   });
@@ -292,7 +292,7 @@ describe('toggleFavorite', () => {
 
 describe('updateRecipe row ids', () => {
   it('keeps the ids of ingredient and step rows that still exist', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
     const ingredientIds = store.getRowIds('recipeIngredients');
@@ -306,7 +306,7 @@ describe('updateRecipe row ids', () => {
   });
 
   it('adds rows for longer lists and deletes rows for shorter ones', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const id = addRecipe(store, pastaInput(), deps);
 
@@ -334,13 +334,13 @@ describe('ingredient line validation', () => {
     ['a NaN quantity', { ...line, quantity: Number.NaN }],
     ['a scalable line with no quantity', { ...line, quantity: null }],
   ])('rejects %s', (_label, badLine) => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ ingredients: [badLine] }))).toThrow();
     expect(store.getRowCount('recipes')).toBe(0);
   });
 
   it('rejects negative times', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ cookMinutes: -5 }))).toThrow();
   });
 });

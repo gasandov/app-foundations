@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
-import { createRecetasStore, type RecetasStore } from './create-store';
-import { createRecetasPersister, hasSavedData } from './persister';
+import { createAppStore, type AppStore } from './create-store';
+import { createAppPersister, hasSavedData } from './persister';
 import { addSampleRecipes } from './sample-recipes';
 
-const StoreContext = createContext<RecetasStore | null>(null);
+const StoreContext = createContext<AppStore | null>(null);
 
 /**
  * Creates the store, loads saved data from the device, then keeps saving
@@ -15,7 +15,7 @@ const StoreContext = createContext<RecetasStore | null>(null);
  * saves, so the unreadable data is not overwritten.
  */
 export function StoreProvider({ children }: Readonly<PropsWithChildren>) {
-  const [store] = useState(createRecetasStore);
+  const [store] = useState(createAppStore);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function StoreProvider({ children }: Readonly<PropsWithChildren>) {
     // On a first launch there is nothing to read, and the load reports that
     // as an error, which is expected.
     const hadSavedData = hasSavedData();
-    const persister = createRecetasPersister(store, (error) => {
+    const persister = createAppPersister(store, (error) => {
       if (loading) {
         loadFailed = true;
       }
@@ -71,10 +71,10 @@ export function StoreProvider({ children }: Readonly<PropsWithChildren>) {
 }
 
 /** The app's store. Use inside StoreProvider. */
-export function useRecetasStore(): RecetasStore {
+export function useAppStore(): AppStore {
   const store = useContext(StoreContext);
   if (store === null) {
-    throw new Error('useRecetasStore must be used inside StoreProvider');
+    throw new Error('useAppStore must be used inside StoreProvider');
   }
   return store;
 }

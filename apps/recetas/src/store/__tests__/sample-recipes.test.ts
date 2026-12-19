@@ -1,20 +1,20 @@
 import { sampleRecipes } from '@/i18n/sample-recipes';
 
-import { createRecetasStore } from '../create-store';
+import { createAppStore } from '../create-store';
 import { addRecipe, deleteRecipe, getRecipe, listRecipeIds } from '../recipes';
 import { addSampleRecipes } from '../sample-recipes';
 import { pastaInput, testDeps } from './helpers';
 
 describe('addSampleRecipes', () => {
   it('adds every sample recipe on first launch', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(addSampleRecipes(store, sampleRecipes, testDeps())).toBe(true);
     expect(store.getRowCount('recipes')).toBe(sampleRecipes.length);
     expect(store.getValue('sampleRecipesAdded')).toBe(true);
   });
 
   it('does not add them again, even after the user deletes them', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     addSampleRecipes(store, sampleRecipes, deps);
     for (const id of listRecipeIds(store)) {
@@ -26,14 +26,14 @@ describe('addSampleRecipes', () => {
   });
 
   it('sets the flag even when there are no sample recipes', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(addSampleRecipes(store, [], testDeps())).toBe(true);
     expect(store.getRowCount('recipes')).toBe(0);
     expect(addSampleRecipes(store, sampleRecipes, testDeps())).toBe(false);
   });
 
   it('keeps the user recipes that already exist', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     const deps = testDeps();
     const own = addRecipe(store, pastaInput({ title: 'Mi receta' }), deps);
     addSampleRecipes(store, sampleRecipes, deps);
@@ -42,7 +42,7 @@ describe('addSampleRecipes', () => {
   });
 
   it('adds nothing and leaves the flag off if one sample recipe is invalid', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     expect(() =>
       addSampleRecipes(store, [pastaInput(), pastaInput({ title: '' })], testDeps()),
     ).toThrow();
@@ -53,7 +53,7 @@ describe('addSampleRecipes', () => {
   });
 
   it('includes the 500 g pasta for 4 servings example from the spec', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     addSampleRecipes(store, sampleRecipes, testDeps());
     const pasta = listRecipeIds(store)
       .map((id) => getRecipe(store, id))
@@ -81,7 +81,7 @@ describe('sampleRecipes', () => {
 
 describe('sample recipe order', () => {
   it('lists the samples in the order they are written, even within one millisecond', () => {
-    const store = createRecetasStore();
+    const store = createAppStore();
     let id = 0;
     addSampleRecipes(store, sampleRecipes, { newId: () => `id-${++id}`, now: () => 5000 });
     const titles = listRecipeIds(store).map((recipeId) => getRecipe(store, recipeId)?.title);
