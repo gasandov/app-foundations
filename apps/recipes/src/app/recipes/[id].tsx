@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { FavoriteButton } from '@/components/recipes/favorite-button';
 import { ServingsStepper } from '@/components/recipes/servings-stepper';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
@@ -63,6 +64,8 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
         {details === '' ? null : <Text className="text-muted-foreground">{details}</Text>}
         {recipe.description === '' ? null : <Text>{recipe.description}</Text>}
       </VStack>
+
+      <FavoriteButton recipeId={recipe.id} />
 
       <HStack space="md">
         <Link href={{ pathname: '/recipes/edit/[id]', params: { id: recipe.id } }} asChild>
