@@ -21,13 +21,16 @@ type RecipeCardProps = Readonly<{
 }>;
 
 /** A recipe without a photo: a soft food-colored tile with a plate icon. */
-function PhotoPlaceholder({ id }: Readonly<{ id: string }>) {
+export function PhotoPlaceholder({
+  id,
+  iconSize = 36,
+}: Readonly<{ id: string; iconSize?: number }>) {
   const tint = placeholderTint(id);
   return (
     <View className={`h-full w-full items-center justify-center ${tint.background}`}>
       <ThemedIonicons
         name="restaurant-outline"
-        size={36}
+        size={iconSize}
         colorClassName={tint.icon}
         accessibilityElementsHidden
         importantForAccessibility="no"

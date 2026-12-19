@@ -1,0 +1,103 @@
+import { Link } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { FlatList, View } from 'react-native';
+
+import { RecipeThumbnail } from '@/components/menu/recipe-thumbnail';
+import { Button, ButtonText } from '@/components/ui/button';
+import { Heading } from '@/components/ui/heading';
+import { Input, InputField } from '@/components/ui/input';
+import { Pressable } from '@/components/ui/pressable';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { es } from '@/i18n/es';
+import { recipeDetails } from '@/lib/recipe-details';
+import { searchRecipes } from '@/lib/recipe-search';
+import { useTable } from '@/store/hooks';
+import { filterableRecipesFromTables } from '@/store/recipes';
+
+type RecipePickerProps = Readonly<{
+  onPick: (recipeId: string) => void;
+}>;
+
+/** "Elige una receta": a searchable list of saved recipes, favorites included. */
+export function RecipePicker({ onPick }: RecipePickerProps) {
+  const recipes = useTable('recipes');
+  const recipeIngredients = useTable('recipeIngredients');
+  const favorites = useTable('favorites');
+  const [query, setQuery] = useState('');
+  const all = useMemo(
+    () => filterableRecipesFromTables({ recipes, recipeIngredients, favorites }),
+    [recipes, recipeIngredients, favorites],
+  );
+  const results = useMemo(() => searchRecipes(all, query), [all, query]);
+  const strings = es.dishForm;
+
+  const header = (
+    <VStack space="md" className="pb-2">
+      <Heading size="lg">{strings.chooseRecipe}</Heading>
+      {all.length === 0 ? (
+        <VStack space="md">
+          <Text>{strings.noRecipes}</Text>
+          <Link href="/recipes/new" asChild>
+            <Button className="min-h-11 self-start">
+              <ButtonText>{strings.newRecipe}</ButtonText>
+            </Button>
+          </Link>
+        </VStack>
+      ) : (
+        <Input>
+          <InputField
+            value={query}
+            onChangeText={setQuery}
+            placeholder={strings.searchPlaceholder}
+            aria-label={strings.searchLabel}
+            autoCorrect={false}
+            returnKeyType="search"
+          />
+        </Input>
+      )}
+      {all.length > 0 && results.length === 0 ? (
+        // Shown in the header: FlatList's ListEmptyComponent crashes on web with styled children.
+        <Text className="text-muted-foreground">{strings.noResults(query.trim())}</Text>
+      ) : null}
+    </VStack>
+  );
+
+  return (
+    <FlatList
+      data={results}
+      keyExtractor={(recipe) => recipe.id}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={header}
+      className="flex-1 bg-background"
+      contentContainerClassName="w-full max-w-2xl self-center p-6"
+      renderItem={({ item }) => {
+        const row = recipes[item.id];
+        const details = row === undefined ? '' : recipeDetails(row);
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={es.recipes.cardLabel(
+              strings.chooseRecipeLabel(item.title),
+              details,
+            )}
+            onPress={() => onPick(item.id)}
+            className="min-h-14 flex-row items-center gap-3 rounded-lg p-1 active:bg-muted/50 web:hover:bg-muted/50 web:focus-visible:ring-2 web:focus-visible:ring-primary"
+          >
+            <RecipeThumbnail recipeId={item.id} photoUri={row?.photoUri ?? ''} />
+            <View className="flex-1 gap-0.5">
+              <Text bold className="line-clamp-2 leading-snug">
+                {item.title}
+              </Text>
+              {details === '' ? null : (
+                <Text size="sm" className="line-clamp-1 text-muted-foreground">
+                  {details}
+                </Text>
+              )}
+            </View>
+          </Pressable>
+        );
+      }}
+    />
+  );
+}

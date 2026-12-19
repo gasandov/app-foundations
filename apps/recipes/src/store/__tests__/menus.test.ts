@@ -1,0 +1,121 @@
+import { createAppStore } from '../create-store';
+import {
+  addDish,
+  dishFromTables,
+  menuIdForWeek,
+  removeDish,
+  updateDish,
+  weekDishesFromTables,
+} from '../menus';
+import { addRecipe, deleteRecipe } from '../recipes';
+import { pastaInput, testDeps } from './helpers';
+
+function setup() {
+  const store = createAppStore();
+  const deps = testDeps();
+  const recipeId = addRecipe(store, pastaInput(), deps);
+  const newDish = {
+    weekStart: '2026-12-21',
+    day: 2,
+    meal: 'lunch' as const,
+    course: 'main',
+    recipeId,
+    servings: 6,
+  };
+  return { store, deps, recipeId, newDish };
+}
+
+function tables(store: ReturnType<typeof createAppStore>) {
+  return { menuItems: store.getTable('menuItems'), recipes: store.getTable('recipes') };
+}
+
+describe('addDish', () => {
+  it('creates the week menu once and adds the dish to it', () => {
+    const { store, deps, recipeId, newDish } = setup();
+    const first = addDish(store, newDish, deps);
+    addDish(store, { ...newDish, day: 3 }, deps);
+
+    expect(store.getRowIds('menus')).toEqual([menuIdForWeek('2026-12-21')]);
+    expect(store.getRow('menus', 'week-2026-12-21')).toEqual({
+      weekStart: '2026-12-21',
+      generatedBy: 'user',
+    });
+    expect(dishFromTables(first, tables(store))).toEqual({
+      id: first,
+      day: 2,
+      meal: 'lunch',
+      course: 'main',
+      servings: 6,
+      recipeId,
+      title: 'Pasta con jitomate',
+      photoUri: '',
+    });
+  });
+
+  it('refuses bad input', () => {
+    const { store, deps, newDish } = setup();
+    expect(() => addDish(store, { ...newDish, weekStart: '2026-12-22' }, deps)).toThrow('Monday');
+    expect(() => addDish(store, { ...newDish, recipeId: 'nope' }, deps)).toThrow('saved recipes');
+    expect(() => addDish(store, { ...newDish, day: 7 }, deps)).toThrow('day');
+    expect(() => addDish(store, { ...newDish, servings: 0 }, deps)).toThrow('servings');
+    expect(() => addDish(store, { ...newDish, servings: 1.5 }, deps)).toThrow('servings');
+    expect(() => addDish(store, { ...newDish, course: ' ' }, deps)).toThrow('course');
+    expect(store.getRowIds('menuItems')).toEqual([]);
+    expect(store.getRowIds('menus')).toEqual([]);
+  });
+});
+
+describe('updateDish and removeDish', () => {
+  it('moves a dish and changes its course and servings', () => {
+    const { store, deps, newDish } = setup();
+    const id = addDish(store, newDish, deps);
+    expect(updateDish(store, id, { day: 5, meal: 'dinner', course: 'side', servings: 2 })).toBe(
+      true,
+    );
+    expect(dishFromTables(id, tables(store))).toMatchObject({
+      day: 5,
+      meal: 'dinner',
+      course: 'side',
+      servings: 2,
+    });
+  });
+
+  it('refuses a bad change and keeps the dish as it was', () => {
+    const { store, deps, newDish } = setup();
+    const id = addDish(store, newDish, deps);
+    expect(() =>
+      updateDish(store, id, { day: -1, meal: 'lunch', course: 'main', servings: 2 }),
+    ).toThrow();
+    expect(store.getCell('menuItems', id, 'day')).toBe(2);
+  });
+
+  it('reports dishes that do not exist', () => {
+    const { store } = setup();
+    expect(updateDish(store, 'nope', { day: 0, meal: 'lunch', course: 'main', servings: 2 })).toBe(
+      false,
+    );
+    expect(removeDish(store, 'nope')).toBe(false);
+  });
+
+  it('removes a dish', () => {
+    const { store, deps, newDish } = setup();
+    const id = addDish(store, newDish, deps);
+    expect(removeDish(store, id)).toBe(true);
+    expect(store.getRowIds('menuItems')).toEqual([]);
+  });
+});
+
+describe('weekDishesFromTables', () => {
+  it("lists only the week's dishes whose recipe still exists", () => {
+    const { store, deps, newDish } = setup();
+    const kept = addDish(store, newDish, deps);
+    addDish(store, { ...newDish, weekStart: '2026-12-28' }, deps);
+    const otherRecipe = addRecipe(store, pastaInput({ title: 'Flan' }), deps);
+    addDish(store, { ...newDish, recipeId: otherRecipe }, deps);
+    deleteRecipe(store, otherRecipe);
+
+    expect(weekDishesFromTables('2026-12-21', tables(store)).map((dish) => dish.id)).toEqual([
+      kept,
+    ]);
+  });
+});

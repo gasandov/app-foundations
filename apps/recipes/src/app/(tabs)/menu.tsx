@@ -1,6 +1,68 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { useMemo, useState } from 'react';
+import { ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { DayCard } from '@/components/menu/day-card';
+import { WeekSwitcher } from '@/components/menu/week-switcher';
+import { Heading } from '@/components/ui/heading';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
+import { planWeek, weekColumns } from '@/lib/menu';
+import { GRID_MAX_WIDTH } from '@/lib/recipe-grid';
+import { dayIndexOf, weekStartOf } from '@/lib/week';
+import { useTable, useValue } from '@/store/hooks';
+import { weekDishesFromTables } from '@/store/menus';
+
+const CONTENT_STYLE = { maxWidth: GRID_MAX_WIDTH };
 
 export default function MenuScreen() {
-  return <PlaceholderScreen title={es.menu.title} message={es.menu.empty} />;
+  // Read once per visit to the screen; enough to mark today and find this week.
+  const [today] = useState(() => new Date());
+  const [weekStart, setWeekStart] = useState(() => weekStartOf(today));
+  const menuItems = useTable('menuItems');
+  const recipes = useTable('recipes');
+  const showBreakfast = useValue('showBreakfast');
+  const showDinner = useValue('showDinner');
+  const { width } = useWindowDimensions();
+  const columns = weekColumns(Math.min(width, GRID_MAX_WIDTH));
+  const cellStyle = useMemo((): ViewStyle => ({ width: `${100 / columns}%` }), [columns]);
+
+  const dishes = useMemo(
+    () => weekDishesFromTables(weekStart, { menuItems, recipes }),
+    [weekStart, menuItems, recipes],
+  );
+  const week = useMemo(
+    () => planWeek(dishes, { showBreakfast, showDinner }),
+    [dishes, showBreakfast, showDinner],
+  );
+  const todayIndex = dayIndexOf(weekStart, today);
+
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <ScrollView
+        contentContainerClassName="w-full self-center px-4 pb-6 pt-6"
+        contentContainerStyle={CONTENT_STYLE}
+      >
+        <VStack space="md" className="px-1.5 pb-4">
+          <Heading size="2xl">{es.menu.title}</Heading>
+          <WeekSwitcher weekStart={weekStart} today={today} onChange={setWeekStart} />
+          {dishes.length === 0 ? (
+            <Text className="text-muted-foreground">{es.menu.emptyWeek(es.menu.addDish)}</Text>
+          ) : null}
+        </VStack>
+        <View className="flex-row flex-wrap">
+          {week.map((plannedDay) => (
+            <View key={plannedDay.day} style={cellStyle} className="p-1.5">
+              <DayCard
+                weekStart={weekStart}
+                plannedDay={plannedDay}
+                isToday={plannedDay.day === todayIndex}
+              />
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 }

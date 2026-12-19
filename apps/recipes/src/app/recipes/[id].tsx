@@ -23,8 +23,10 @@ import { deleteRecipe, recipeFromTables, type Recipe } from '@/store/recipes';
 import { useAppStore } from '@/store/store-provider';
 
 export default function RecipeDetailScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
+  // `servings` is set when the recipe opens from a menu dish, to show it scaled for that dish.
+  const params = useLocalSearchParams<{ id: string; servings?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
+  const startServings = Number(params.servings);
   // Reactive reads: the screen re-renders when these tables change.
   const recipes = useTable('recipes');
   const recipeIngredients = useTable('recipeIngredients');
@@ -42,12 +44,22 @@ export default function RecipeDetailScreen() {
       </VStack>
     );
   }
+  const initialServings = Number.isFinite(startServings) ? startServings : recipe.baseServings;
   // Keyed so the servings reset when another recipe opens or its base servings change.
-  return <RecipeDetail key={`${recipe.id}-${recipe.baseServings}`} recipe={recipe} />;
+  return (
+    <RecipeDetail
+      key={`${recipe.id}-${recipe.baseServings}-${initialServings}`}
+      recipe={recipe}
+      initialServings={initialServings}
+    />
+  );
 }
 
-function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
-  const [servings, setServings] = useState(() => stepServings(recipe.baseServings, 0));
+function RecipeDetail({
+  recipe,
+  initialServings,
+}: Readonly<{ recipe: Recipe; initialServings: number }>) {
+  const [servings, setServings] = useState(() => stepServings(initialServings, 0));
   const ingredients = scaleIngredients(recipe.ingredients, recipe.baseServings, servings);
   const details = recipeDetails(recipe);
   const store = useAppStore();
