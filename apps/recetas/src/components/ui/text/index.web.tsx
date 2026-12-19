@@ -2,7 +2,7 @@ import React from 'react';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { textStyle } from './styles';
 
-type ITextProps = React.ComponentProps<'span'> & VariantProps<typeof textStyle>;
+type ITextProps = Readonly<React.ComponentProps<'span'> & VariantProps<typeof textStyle>>;
 
 const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(function Text(
   {
@@ -16,7 +16,7 @@ const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(function T
     italic,
     highlight,
     ...props
-  }: { className?: string } & ITextProps,
+  }: Readonly<{ className?: string } & ITextProps>,
   ref,
 ) {
   return (

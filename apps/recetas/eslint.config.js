@@ -5,6 +5,14 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'src/components/ui/*', 'uniwind-types.d.ts'],
+    ignores: ['dist/*', 'uniwind-types.d.ts'],
+  },
+  {
+    rules: {
+      // One import statement per module (merge `import { a }` and `import { b }`).
+      'import/no-duplicates': 'error',
+      // Component props must be read-only (`Readonly<Props>` or `readonly` fields).
+      'react/prefer-read-only-props': 'error',
+    },
   },
 ]);

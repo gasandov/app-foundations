@@ -1,10 +1,8 @@
 import React from 'react';
-import { createIcon } from '@gluestack-ui/core/icon/creator';
+import { createIcon, PrimitiveIcon, IPrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
 import { Path } from 'react-native-svg';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
+import { tva, VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
-import { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { PrimitiveIcon, IPrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
 
 // Type assertion kept on purpose: @gluestack-ui/core's createIcon returns a ref type that
 // TypeScript can't match with react-native-svg's Svg, so removing it fails the type check.
@@ -31,9 +29,9 @@ const iconStyle = tva({
 
 const StyledUIIcon = withUniwind(UIIcon);
 
-type IIConProps = IPrimitiveIcon &
-  VariantProps<typeof iconStyle> &
-  React.ComponentPropsWithoutRef<typeof UIIcon>;
+type IIConProps = Readonly<
+  IPrimitiveIcon & VariantProps<typeof iconStyle> & React.ComponentPropsWithoutRef<typeof UIIcon>
+>;
 
 const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(function Icon(
   { size = 'md', className, ...props },
@@ -69,7 +67,9 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
       className,
       size,
       ...inComingProps
-    }: VariantProps<typeof iconStyle> & React.ComponentPropsWithoutRef<typeof UIIconCreateIcon>,
+    }: Readonly<
+      VariantProps<typeof iconStyle> & React.ComponentPropsWithoutRef<typeof UIIconCreateIcon>
+    >,
     ref,
   ) {
     return (

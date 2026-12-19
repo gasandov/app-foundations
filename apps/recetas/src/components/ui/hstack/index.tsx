@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { hstackStyle } from './styles';
 
-type IHStackProps = ViewProps & VariantProps<typeof hstackStyle>;
+type IHStackProps = Readonly<ViewProps & VariantProps<typeof hstackStyle>>;
 
 const HStack = React.forwardRef<React.ComponentRef<typeof View>, IHStackProps>(function HStack(
   { className, space, reversed, ...props },

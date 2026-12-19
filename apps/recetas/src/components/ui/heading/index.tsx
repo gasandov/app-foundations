@@ -11,10 +11,12 @@ import { headingStyle } from './styles';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { withUniwind } from 'uniwind';
 
-type IHeadingProps = VariantProps<typeof headingStyle> &
-  React.ComponentPropsWithoutRef<typeof H1Base> & {
-    as?: React.ElementType;
-  };
+type IHeadingProps = Readonly<
+  VariantProps<typeof headingStyle> &
+    React.ComponentPropsWithoutRef<typeof H1Base> & {
+      as?: React.ElementType;
+    }
+>;
 
 const H1 = withUniwind(H1Base);
 const H2 = withUniwind(H2Base);

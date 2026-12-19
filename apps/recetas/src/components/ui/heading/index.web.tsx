@@ -1,10 +1,12 @@
 import React, { forwardRef, memo } from 'react';
 import { headingStyle } from './styles';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-type IHeadingProps = VariantProps<typeof headingStyle> &
-  React.ComponentPropsWithoutRef<'h1'> & {
-    as?: React.ElementType;
-  };
+type IHeadingProps = Readonly<
+  VariantProps<typeof headingStyle> &
+    React.ComponentPropsWithoutRef<'h1'> & {
+      as?: React.ElementType;
+    }
+>;
 
 const MappedHeading = memo(
   forwardRef<HTMLHeadingElement, IHeadingProps>(function MappedHeading(

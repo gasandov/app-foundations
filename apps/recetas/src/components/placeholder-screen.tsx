@@ -5,8 +5,8 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 
 type PlaceholderScreenProps = {
-  title: string;
-  message: string;
+  readonly title: string;
+  readonly message: string;
 };
 
 /** Temporary screen body used until each tab gets its real content. */
