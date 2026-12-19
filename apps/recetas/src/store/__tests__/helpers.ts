@@ -16,7 +16,7 @@ export function pastaInput(overrides: Partial<RecipeInput> = {}): RecipeInput {
     baseServings: 4,
     ingredients: [
       { quantity: 500, unit: 'g', ingredientName: 'pasta', note: '', scalable: true },
-      { quantity: null, unit: '', ingredientName: 'sal', note: 'al gusto', scalable: false },
+      { quantity: null, unit: null, ingredientName: 'sal', note: 'al gusto', scalable: false },
     ],
     steps: ['Cuece la pasta.', 'Sirve.'],
     ...overrides,

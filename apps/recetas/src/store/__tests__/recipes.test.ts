@@ -3,6 +3,7 @@ import {
   addRecipe,
   deleteRecipe,
   getRecipe,
+  type IngredientLine,
   isFavorite,
   listRecipeIds,
   toggleFavorite,
@@ -73,7 +74,7 @@ describe('addRecipe and getRecipe', () => {
         prepMinutes: 0,
         cookMinutes: 15,
         ingredients: [
-          { quantity: 0.25, unit: 'taza', ingredientName: 'aceite', note: '', scalable: true },
+          { quantity: 0.25, unit: 'cup', ingredientName: 'aceite', note: '', scalable: true },
         ],
       }),
       testDeps(),
@@ -92,7 +93,7 @@ describe('addRecipe and getRecipe', () => {
         ingredients: [
           {
             quantity: 2,
-            unit: 'pz',
+            unit: 'piece',
             ingredientName: '  jitomate ',
             note: 'picado',
             scalable: true,
@@ -102,7 +103,7 @@ describe('addRecipe and getRecipe', () => {
       testDeps(),
     );
     expect(getRecipe(store, id)?.ingredients).toEqual([
-      { quantity: 2, unit: 'pz', ingredientName: 'jitomate', note: 'picado', scalable: true },
+      { quantity: 2, unit: 'piece', ingredientName: 'jitomate', note: 'picado', scalable: true },
     ]);
   });
 
@@ -319,7 +320,13 @@ describe('updateRecipe row ids', () => {
 });
 
 describe('ingredient line validation', () => {
-  const line = { quantity: 1, unit: 'g', ingredientName: 'sal', note: '', scalable: true };
+  const line: IngredientLine = {
+    quantity: 1,
+    unit: 'g',
+    ingredientName: 'sal',
+    note: '',
+    scalable: true,
+  };
 
   it.each([
     ['an empty name', { ...line, ingredientName: '  ' }],

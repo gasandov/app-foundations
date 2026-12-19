@@ -1,5 +1,7 @@
 import { createMergeableStore } from 'tinybase/with-schemas';
 
+import { UNIT_CODES } from '@/lib/units';
+
 /**
  * Creates the app's on-device store with its schema.
  *
@@ -29,7 +31,7 @@ export function createRecetasStore() {
         recipeId: { type: 'string', default: '' },
         position: { type: 'number', default: 0 },
         quantity: { type: 'number', allowNull: true, default: null },
-        unit: { type: 'string', default: '' },
+        unit: { enum: UNIT_CODES, allowNull: true, default: null },
         ingredientName: { type: 'string', default: '' },
         note: { type: 'string', default: '' },
         scalable: { type: 'boolean', default: true },
@@ -63,7 +65,7 @@ export function createRecetasStore() {
         menuId: { type: 'string', default: '' },
         ingredientName: { type: 'string', default: '' },
         totalQuantity: { type: 'number', allowNull: true, default: null },
-        unit: { type: 'string', default: '' },
+        unit: { enum: UNIT_CODES, allowNull: true, default: null },
         checked: { type: 'boolean', default: false },
         extra: { type: 'boolean', default: false },
       },

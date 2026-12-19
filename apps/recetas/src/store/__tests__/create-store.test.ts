@@ -19,6 +19,14 @@ describe('createRecetasStore', () => {
     expect(store.getCell('recipeIngredients', 'i1', 'scalable')).toBe(false);
   });
 
+  it('stores unit codes and drops unknown units to null', () => {
+    const store = createRecetasStore();
+    store.setRow('recipeIngredients', 'i1', { recipeId: 'r1', unit: 'cup' });
+    expect(store.getCell('recipeIngredients', 'i1', 'unit')).toBe('cup');
+    store.setRow('recipeIngredients', 'i2', { recipeId: 'r1' });
+    expect(store.getCell('recipeIngredients', 'i2', 'unit')).toBeNull();
+  });
+
   it('starts with the sample recipes flag off', () => {
     expect(createRecetasStore().getValue('sampleRecipesAdded')).toBe(false);
   });

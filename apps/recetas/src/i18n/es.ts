@@ -26,6 +26,22 @@ export const es = {
     title: 'Ajustes',
     empty: 'Aquí podrás cambiar tus preferencias.',
   },
+  /** Unit labels by code (decision 0012): `one` for a quantity of 1, `other` otherwise. */
+  units: {
+    g: { one: 'g', other: 'g' },
+    kg: { one: 'kg', other: 'kg' },
+    ml: { one: 'ml', other: 'ml' },
+    l: { one: 'l', other: 'l' },
+    cup: { one: 'taza', other: 'tazas' },
+    tbsp: { one: 'cucharada', other: 'cucharadas' },
+    tsp: { one: 'cucharadita', other: 'cucharaditas' },
+    piece: { one: 'pieza', other: 'piezas' },
+    clove: { one: 'diente', other: 'dientes' },
+    stick: { one: 'raja', other: 'rajas' },
+    slice: { one: 'rebanada', other: 'rebanadas' },
+    can: { one: 'lata', other: 'latas' },
+    pinch: { one: 'pizca', other: 'pizcas' },
+  },
 } as const;
 
 export type Strings = typeof es;

@@ -1,3 +1,4 @@
+import type { UnitCode } from '@/lib/units';
 import { newId } from '@/lib/uuid';
 
 import type { RecetasStore } from './create-store';
@@ -7,7 +8,8 @@ export type SourceType = 'manual' | 'instagram' | 'facebook';
 export type IngredientLine = {
   /** Null for lines with no amount, such as "sal al gusto". */
   quantity: number | null;
-  unit: string;
+  /** Null for lines counted without a unit ("2 huevos") or with no amount. */
+  unit: UnitCode | null;
   ingredientName: string;
   note: string;
   /** False for lines that must not change with servings ("al gusto"). */
