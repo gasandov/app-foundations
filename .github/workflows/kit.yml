@@ -1,19 +1,21 @@
-name: CI
+name: Kit
 
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: kit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   kit:
     name: Kit checks
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       - run: ./scripts/check-kit.sh
-  # App jobs (lint, type check, tests) are added per app once its stack is decided.
