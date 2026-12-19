@@ -64,9 +64,7 @@ export function PhotoPicker({ uri, onChange }: PhotoPickerProps) {
 
   return (
     <VStack space="md">
-      <Heading size="lg" accessibilityRole="header">
-        {form.photo}
-      </Heading>
+      <Heading size="lg">{form.photo}</Heading>
       <RecipePhoto uri={uri} label={form.photoPreview} />
       <HStack space="md" className="flex-wrap">
         {CAN_TAKE_PHOTO ? (
