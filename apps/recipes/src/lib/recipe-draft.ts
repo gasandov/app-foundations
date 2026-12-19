@@ -1,0 +1,203 @@
+import { es } from '@/i18n/es';
+import type { IngredientLine, Recipe, RecipeInput } from '@/store/recipes';
+
+import { formatQuantity } from './format-amount';
+import { parseQuantity } from './parse-quantity';
+import { MAX_SERVINGS, MIN_SERVINGS } from './servings';
+import type { UnitCode } from './units';
+
+/** One ingredient row as typed in the form. */
+export type IngredientDraft = Readonly<{
+  quantity: string;
+  unit: UnitCode | null;
+  name: string;
+  note: string;
+  /** "Al gusto": no quantity, and it doesn't change with servings. */
+  toTaste: boolean;
+}>;
+
+/** The recipe form's fields, as text the user types. */
+export type RecipeDraft = Readonly<{
+  title: string;
+  description: string;
+  cuisine: string;
+  course: string;
+  baseServings: string;
+  prepMinutes: string;
+  cookMinutes: string;
+  sourceUrl: string;
+  ingredients: readonly IngredientDraft[];
+  steps: readonly string[];
+}>;
+
+export type DraftField = 'title' | 'baseServings' | 'prepMinutes' | 'cookMinutes' | 'sourceUrl';
+
+/** Spanish error messages by field, and by row index for ingredients. */
+export type DraftErrors = Readonly<{
+  fields: Readonly<Partial<Record<DraftField, string>>>;
+  ingredients: Readonly<Partial<Record<number, string>>>;
+}>;
+
+export type ParseResult =
+  Readonly<{ ok: true; input: RecipeInput }> | Readonly<{ ok: false; errors: DraftErrors }>;
+
+export const emptyIngredient: IngredientDraft = {
+  quantity: '',
+  unit: null,
+  name: '',
+  note: '',
+  toTaste: false,
+};
+
+export function emptyDraft(): RecipeDraft {
+  return {
+    title: '',
+    description: '',
+    cuisine: '',
+    course: '',
+    baseServings: '4',
+    prepMinutes: '',
+    cookMinutes: '',
+    sourceUrl: '',
+    ingredients: [emptyIngredient],
+    steps: [''],
+  };
+}
+
+function minutesText(minutes: number | null): string {
+  return minutes === null ? '' : String(minutes);
+}
+
+/** Fills the form from a saved recipe, for Editar receta. */
+export function draftFromRecipe(recipe: Recipe): RecipeDraft {
+  return {
+    title: recipe.title,
+    description: recipe.description,
+    cuisine: recipe.cuisine,
+    course: recipe.course,
+    baseServings: String(recipe.baseServings),
+    prepMinutes: minutesText(recipe.prepMinutes),
+    cookMinutes: minutesText(recipe.cookMinutes),
+    sourceUrl: recipe.sourceUrl,
+    ingredients: recipe.ingredients.map((line) => ({
+      quantity: line.quantity === null ? '' : formatQuantity(line.quantity),
+      unit: line.unit,
+      name: line.ingredientName,
+      note: line.note,
+      toTaste: !line.scalable && line.quantity === null,
+    })),
+    steps: recipe.steps.length > 0 ? recipe.steps : [''],
+  };
+}
+
+function isBlankIngredient(row: IngredientDraft): boolean {
+  return row.name.trim() === '' && row.quantity.trim() === '' && row.note.trim() === '';
+}
+
+function parseMinutes(text: string): number | null | 'invalid' {
+  if (text.trim() === '') {
+    return null;
+  }
+  const value = parseQuantity(text);
+  return value === null || !Number.isInteger(value) ? 'invalid' : value;
+}
+
+function parseIngredient(row: IngredientDraft): IngredientLine | string {
+  if (row.name.trim() === '') {
+    return es.recipeForm.errors.ingredientName;
+  }
+  if (row.toTaste) {
+    return {
+      quantity: null,
+      unit: null,
+      ingredientName: row.name.trim(),
+      note: row.note.trim(),
+      scalable: false,
+    };
+  }
+  const quantity = parseQuantity(row.quantity);
+  if (quantity === null) {
+    return es.recipeForm.errors.ingredientQuantity;
+  }
+  return {
+    quantity,
+    unit: row.unit,
+    ingredientName: row.name.trim(),
+    note: row.note.trim(),
+    scalable: true,
+  };
+}
+
+/**
+ * Checks the form and turns it into a recipe to save. Blank ingredient rows
+ * and blank steps are left out. Errors are Spanish messages to show next to
+ * each field.
+ */
+export function parseDraft(draft: RecipeDraft): ParseResult {
+  const fields: Partial<Record<DraftField, string>> = {};
+  const ingredientErrors: Partial<Record<number, string>> = {};
+
+  if (draft.title.trim() === '') {
+    fields.title = es.recipeForm.errors.title;
+  }
+  const baseServings = parseQuantity(draft.baseServings);
+  if (
+    baseServings === null ||
+    !Number.isInteger(baseServings) ||
+    baseServings < MIN_SERVINGS ||
+    baseServings > MAX_SERVINGS
+  ) {
+    fields.baseServings = es.recipeForm.errors.baseServings;
+  }
+  const prepMinutes = parseMinutes(draft.prepMinutes);
+  if (prepMinutes === 'invalid') {
+    fields.prepMinutes = es.recipeForm.errors.minutes;
+  }
+  const cookMinutes = parseMinutes(draft.cookMinutes);
+  if (cookMinutes === 'invalid') {
+    fields.cookMinutes = es.recipeForm.errors.minutes;
+  }
+  const sourceUrl = draft.sourceUrl.trim();
+  if (sourceUrl !== '' && !/^https?:\/\/\S+$/i.test(sourceUrl)) {
+    fields.sourceUrl = es.recipeForm.errors.sourceUrl;
+  }
+
+  const ingredients: IngredientLine[] = [];
+  draft.ingredients.forEach((row, index) => {
+    if (isBlankIngredient(row)) {
+      return;
+    }
+    const line = parseIngredient(row);
+    if (typeof line === 'string') {
+      ingredientErrors[index] = line;
+    } else {
+      ingredients.push(line);
+    }
+  });
+
+  if (
+    Object.keys(fields).length > 0 ||
+    Object.keys(ingredientErrors).length > 0 ||
+    baseServings === null ||
+    prepMinutes === 'invalid' ||
+    cookMinutes === 'invalid'
+  ) {
+    return { ok: false, errors: { fields, ingredients: ingredientErrors } };
+  }
+
+  return {
+    ok: true,
+    input: {
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      cuisine: draft.cuisine.trim(),
+      course: draft.course.trim(),
+      baseServings,
+      prepMinutes,
+      cookMinutes,
+      sourceUrl,
+      ingredients,
+      steps: draft.steps.map((step) => step.trim()).filter((step) => step !== ''),
+    },
+  };
+}
