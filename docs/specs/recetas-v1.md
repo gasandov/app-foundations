@@ -75,13 +75,12 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 
 ## Tasks
 
-### Tooling to confirm before task 1
-Proposed defaults (owner to confirm or change; each becomes a decision record):
+### Tooling (confirmed, [0010](../decisions/0010-app-tooling.md))
 - **Package manager / workspaces:** pnpm workspaces (free, fast, standard for monorepos).
 - **Navigation:** Expo Router (Expo's default).
 - **Tests:** Jest with `jest-expo` (Expo's default).
 - **Lint and format:** ESLint (Expo config) + Prettier.
-- **UI components:** gluestack-ui v5 (chosen by the owner on 2026-12-18), Tailwind-style classes, components copied into the repo via its CLI. Styling engine still to confirm: Uniwind (stable) or NativeWind 5 pinned to its release candidate until stable.
+- **UI components:** gluestack-ui v5 (chosen by the owner on 2026-12-18), Tailwind-style classes, components copied into the repo via its CLI. Styled with Uniwind.
 - **Animations:** Reanimated (Expo's standard).
 - **Spanish strings:** one typed strings module (`src/i18n/es.ts`); no translation library, since the app is Spanish only.
 
