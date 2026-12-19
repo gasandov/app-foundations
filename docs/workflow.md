@@ -4,14 +4,16 @@ Every app and feature goes through the same steps. Each step has a Claude skill.
 
 | Step | Skill | Output |
 |---|---|---|
-| 1. Spec | `write-spec` | `docs/specs/<app>-<feature>.md` |
+| 1. Spec | `write-spec`, `ux-design` | `docs/specs/<app>-<feature>.md`, with screens, flows and palette chosen by the owner |
 | 2. Decisions | `record-decision` | `docs/decisions/NNNN-<title>.md`, after the owner chooses |
 | 3. Plan | `plan-feature` | Task list in the spec, split into small PRs |
 | 4. Build | `build-feature` | Branch + PR with code, tests and Spanish strings |
-| 5. Review | subagents `code-reviewer`, `test-writer`, `spanish-ui-checker` | Findings fixed before the owner reviews |
+| 5. Review | subagents `code-reviewer`, `test-writer`, `spanish-ui-checker`, `ux-reviewer` | Findings fixed before the owner reviews |
 | 6. Release | `prepare-release` | Version, changelog, release checklist |
 
 New app: run the `new-app` skill first, which creates `apps/<name>/` with its own `CLAUDE.md`.
+
+UX: [docs/ux-guidelines.md](ux-guidelines.md) holds the shared design, flow and accessibility rules used by the `ux-design` skill and the `ux-reviewer` subagent.
 
 ## Branches and PRs
 - Branch names: `feat/<app>/<short-name>`, `fix/<app>/<short-name>`, `kit/<short-name>` for kit changes.
