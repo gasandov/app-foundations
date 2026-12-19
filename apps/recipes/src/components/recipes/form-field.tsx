@@ -6,6 +6,8 @@ import { VStack } from '@/components/ui/vstack';
 
 type FormFieldProps = Readonly<{
   label: string;
+  /** Screen reader label when it must say more than `label` (e.g. which row). */
+  accessibleLabel?: string;
   value: string;
   onChangeText: (text: string) => void;
   /** Spanish error shown under the field; the field is marked invalid while set. */
@@ -21,6 +23,7 @@ type FormFieldProps = Readonly<{
 /** A labelled text field with an optional hint and an error message under it. */
 export function FormField({
   label,
+  accessibleLabel,
   value,
   onChangeText,
   error,
@@ -42,7 +45,7 @@ export function FormField({
           onChangeText={onChangeText}
           placeholder={placeholder}
           // gluestack reads `aria-label` (it defaults to "Input Field"), not accessibilityLabel.
-          aria-label={label}
+          aria-label={accessibleLabel ?? label}
           accessibilityHint={invalid ? error : hint}
           keyboardType={keyboardType}
           multiline={multiline}

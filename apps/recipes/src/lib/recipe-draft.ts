@@ -14,6 +14,11 @@ export type IngredientDraft = Readonly<{
   note: string;
   /** "Al gusto": no quantity, and it doesn't change with servings. */
   toTaste: boolean;
+  /**
+   * A saved line with a quantity that must not change with servings (e.g. from an
+   * import). The form doesn't edit this; it is kept so saving doesn't make it scale.
+   */
+  fixed?: boolean;
 }>;
 
 /** The recipe form's fields, as text the user types. */
@@ -64,6 +69,18 @@ export function emptyDraft(): RecipeDraft {
   };
 }
 
+/** Shows a saved quantity without losing precision (⅓ stays 0.333…, not 0.33). */
+function quantityText(quantity: number): string {
+  const formatted = formatQuantity(quantity);
+  return parseQuantity(formatted) === quantity ? formatted : String(quantity);
+}
+
+/** Reads a whole number of zero or more ("4", not "8/2" or "4.0"). */
+function parseWholeNumber(text: string): number | null {
+  const value = text.trim();
+  return /^\d+$/.test(value) ? Number(value) : null;
+}
+
 function minutesText(minutes: number | null): string {
   return minutes === null ? '' : String(minutes);
 }
@@ -79,13 +96,17 @@ export function draftFromRecipe(recipe: Recipe): RecipeDraft {
     prepMinutes: minutesText(recipe.prepMinutes),
     cookMinutes: minutesText(recipe.cookMinutes),
     sourceUrl: recipe.sourceUrl,
-    ingredients: recipe.ingredients.map((line) => ({
-      quantity: line.quantity === null ? '' : formatQuantity(line.quantity),
-      unit: line.unit,
-      name: line.ingredientName,
-      note: line.note,
-      toTaste: !line.scalable && line.quantity === null,
-    })),
+    ingredients:
+      recipe.ingredients.length > 0
+        ? recipe.ingredients.map((line) => ({
+            quantity: line.quantity === null ? '' : quantityText(line.quantity),
+            unit: line.unit,
+            name: line.ingredientName,
+            note: line.note,
+            toTaste: !line.scalable && line.quantity === null,
+            ...(!line.scalable && line.quantity !== null ? { fixed: true } : {}),
+          }))
+        : [emptyIngredient],
     steps: recipe.steps.length > 0 ? recipe.steps : [''],
   };
 }
@@ -98,8 +119,7 @@ function parseMinutes(text: string): number | null | 'invalid' {
   if (text.trim() === '') {
     return null;
   }
-  const value = parseQuantity(text);
-  return value === null || !Number.isInteger(value) ? 'invalid' : value;
+  return parseWholeNumber(text) ?? 'invalid';
 }
 
 function parseIngredient(row: IngredientDraft): IngredientLine | string {
@@ -124,7 +144,7 @@ function parseIngredient(row: IngredientDraft): IngredientLine | string {
     unit: row.unit,
     ingredientName: row.name.trim(),
     note: row.note.trim(),
-    scalable: true,
+    scalable: row.fixed !== true,
   };
 }
 
@@ -140,13 +160,8 @@ export function parseDraft(draft: RecipeDraft): ParseResult {
   if (draft.title.trim() === '') {
     fields.title = es.recipeForm.errors.title;
   }
-  const baseServings = parseQuantity(draft.baseServings);
-  if (
-    baseServings === null ||
-    !Number.isInteger(baseServings) ||
-    baseServings < MIN_SERVINGS ||
-    baseServings > MAX_SERVINGS
-  ) {
+  const baseServings = parseWholeNumber(draft.baseServings);
+  if (baseServings === null || baseServings < MIN_SERVINGS || baseServings > MAX_SERVINGS) {
     fields.baseServings = es.recipeForm.errors.baseServings;
   }
   const prepMinutes = parseMinutes(draft.prepMinutes);

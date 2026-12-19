@@ -1,5 +1,5 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -50,6 +50,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
   const store = useAppStore();
   const goBack = useGoBack();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleting = useRef(false);
   const actions = es.recipeActions;
 
   return (
@@ -91,9 +92,14 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
         destructive
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => {
+          if (deleting.current) {
+            return; // A second tap while the dialog closes.
+          }
+          deleting.current = true;
           setConfirmingDelete(false);
-          deleteRecipe(store, recipe.id);
+          // Leave first, so the screen doesn't flash "not found" for the deleted recipe.
           goBack();
+          deleteRecipe(store, recipe.id);
         }}
       />
 

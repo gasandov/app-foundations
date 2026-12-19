@@ -36,6 +36,7 @@ export function IngredientRow({ row, position, error, onChange, onRemove }: Ingr
       </HStack>
       <FormField
         label={form.ingredientName}
+        accessibleLabel={form.ingredientNameOf(position)}
         value={row.name}
         onChangeText={(name) => onChange({ ...row, name })}
       />
@@ -55,6 +56,7 @@ export function IngredientRow({ row, position, error, onChange, onRemove }: Ingr
         <>
           <FormField
             label={form.quantity}
+            accessibleLabel={form.quantityOf(position)}
             value={row.quantity}
             onChangeText={(quantity) => onChange({ ...row, quantity })}
             keyboardType="decimal-pad"
@@ -72,6 +74,7 @@ export function IngredientRow({ row, position, error, onChange, onRemove }: Ingr
       )}
       <FormField
         label={form.note}
+        accessibleLabel={form.noteOf(position)}
         value={row.note}
         placeholder={form.notePlaceholder}
         onChangeText={(note) => onChange({ ...row, note })}

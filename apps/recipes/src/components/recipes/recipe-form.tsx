@@ -58,9 +58,16 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
     setDraft((current) => ({ ...current, ...changes }));
   }
 
+  // Set once the recipe is handed over, so a double tap on Guardar can't save it twice.
+  const saved = useRef(false);
+
   function save() {
+    if (saved.current) {
+      return;
+    }
     setTriedToSave(true);
     if (result.ok) {
+      saved.current = true;
       onSave(result.input);
     } else if (Object.keys(result.errors.fields).length > 0) {
       // Recipe field errors sit at the top of the form, out of view from the Save button.
@@ -177,7 +184,7 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
           <HStack key={stepKeys.keys[index]} space="sm" className="items-end">
             <FormField
               className="flex-1"
-              label={form.stepPlaceholder(index + 1)}
+              label={form.stepLabel(index + 1)}
               value={step}
               multiline
               onChangeText={(text) => update({ steps: replaceAt(draft.steps, index, text) })}

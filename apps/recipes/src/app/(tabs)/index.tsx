@@ -58,7 +58,7 @@ export default function RecipesScreen() {
       {results.length === 0 ? (
         // Rendered outside FlatList: its ListEmptyComponent crashes on web with styled children.
         <Text className="px-6 py-4 text-muted-foreground">
-          {hasRecipes ? es.recipes.noResults(query.trim()) : es.recipes.empty}
+          {hasRecipes ? es.recipes.noResults(query.trim()) : es.recipes.empty(es.recipeActions.add)}
         </Text>
       ) : (
         <FlatList

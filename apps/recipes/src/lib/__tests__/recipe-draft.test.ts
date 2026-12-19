@@ -1,5 +1,5 @@
 import { es } from '@/i18n/es';
-import type { Recipe } from '@/store/recipes';
+import type { IngredientLine, Recipe } from '@/store/recipes';
 
 import {
   draftFromRecipe,
@@ -111,7 +111,7 @@ describe('parseDraft', () => {
     });
   });
 
-  it.each(['', '100', '2.5', 'cuatro'])('rejects "%s" servings', (baseServings) => {
+  it.each(['', '100', '2.5', '8/2', 'cuatro'])('rejects "%s" servings', (baseServings) => {
     const result = parseDraft(draft({ baseServings }));
     expect(!result.ok && result.errors.fields.baseServings).toBe(es.recipeForm.errors.baseServings);
   });
@@ -196,6 +196,39 @@ describe('draftFromRecipe', () => {
 
   it('gives an empty step row when the recipe has no steps', () => {
     expect(draftFromRecipe({ ...recipe, steps: [] }).steps).toEqual(['']);
+  });
+
+  it('rejects minutes written as a fraction', () => {
+    const result = parseDraft(draft({ prepMinutes: '60/2' }));
+    expect(!result.ok && result.errors.fields.prepMinutes).toBe(es.recipeForm.errors.minutes);
+  });
+
+  it('gives an empty ingredient row when the recipe has no ingredients', () => {
+    expect(draftFromRecipe({ ...recipe, ingredients: [] }).ingredients).toEqual([emptyIngredient]);
+  });
+
+  it('keeps a line with a quantity that does not scale', () => {
+    const fixedLine: IngredientLine = {
+      quantity: 1,
+      unit: 'piece',
+      ingredientName: 'hoja de laurel',
+      note: '',
+      scalable: false,
+    };
+    const result = parseDraft(draftFromRecipe({ ...recipe, ingredients: [fixedLine] }));
+    expect(result.ok && result.input.ingredients).toEqual([fixedLine]);
+  });
+
+  it('keeps quantities that are not quarters without rounding them', () => {
+    const third: IngredientLine = {
+      quantity: 1 / 3,
+      unit: 'cup',
+      ingredientName: 'leche',
+      note: '',
+      scalable: true,
+    };
+    const result = parseDraft(draftFromRecipe({ ...recipe, ingredients: [third] }));
+    expect(result.ok && result.input.ingredients).toEqual([third]);
   });
 
   it('keeps the saved photo and source type when the edit is saved', () => {

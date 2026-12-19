@@ -35,17 +35,21 @@ export function ConfirmDialog({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View className="flex-1 items-center justify-center p-6">
+        {/* Hidden from screen readers: the Cancel button and the back gesture already cancel. */}
         <NativePressable
           className="absolute inset-0 bg-black/50"
-          accessibilityRole="button"
-          accessibilityLabel={cancelLabel}
+          accessible={false}
+          importantForAccessibility="no"
+          aria-hidden
           onPress={onCancel}
         />
         <VStack
           space="md"
           className="w-full max-w-sm rounded-lg bg-background p-6"
+          role="alertdialog"
+          aria-modal
+          aria-label={title}
           accessibilityViewIsModal
-          accessibilityRole="alert"
         >
           <Heading size="lg" accessibilityRole="header">
             {title}

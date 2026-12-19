@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { RecipeForm } from '@/components/recipes/recipe-form';
@@ -21,22 +21,19 @@ export default function EditRecipeScreen() {
   if (saved === undefined) {
     return (
       <VStack className="flex-1 bg-background p-6">
-        <Stack.Screen options={{ title: es.recipeForm.editTitle }} />
         <Text>{es.recipeDetail.notFound}</Text>
       </VStack>
     );
   }
+  // The title comes from the root layout's options for this route.
   return (
-    <>
-      <Stack.Screen options={{ title: es.recipeForm.editTitle }} />
-      <RecipeForm
-        initialDraft={draftFromRecipe(saved)}
-        onCancel={goBack}
-        onSave={(input) => {
-          updateRecipe(store, saved.id, keepSavedFields(input, saved));
-          goBack();
-        }}
-      />
-    </>
+    <RecipeForm
+      initialDraft={draftFromRecipe(saved)}
+      onCancel={goBack}
+      onSave={(input) => {
+        updateRecipe(store, saved.id, keepSavedFields(input, saved));
+        goBack();
+      }}
+    />
   );
 }
