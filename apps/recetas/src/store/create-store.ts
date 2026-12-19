@@ -1,0 +1,76 @@
+import { createMergeableStore } from 'tinybase/with-schemas';
+
+/**
+ * Creates the app's on-device store with its schema.
+ *
+ * A MergeableStore is used from the start so that sync through Cloudflare
+ * Durable Objects (decision 0009) can be added later without migrating data.
+ * Every row id is a client-generated UUID, except `favorites`, whose row id
+ * is the recipe id so a recipe can only be a favorite once.
+ */
+export function createRecetasStore() {
+  return createMergeableStore().setSchema(
+    {
+      recipes: {
+        title: { type: 'string', default: '' },
+        description: { type: 'string', default: '' },
+        cuisine: { type: 'string', default: '' },
+        course: { type: 'string', default: '' },
+        baseServings: { type: 'number', default: 4 },
+        prepMinutes: { type: 'number', allowNull: true, default: null },
+        cookMinutes: { type: 'number', allowNull: true, default: null },
+        photoUri: { type: 'string', default: '' },
+        sourceUrl: { type: 'string', default: '' },
+        sourceType: { enum: ['manual', 'instagram', 'facebook'], default: 'manual' },
+        createdAt: { type: 'number', default: 0 },
+        updatedAt: { type: 'number', default: 0 },
+      },
+      recipeIngredients: {
+        recipeId: { type: 'string', default: '' },
+        position: { type: 'number', default: 0 },
+        quantity: { type: 'number', allowNull: true, default: null },
+        unit: { type: 'string', default: '' },
+        ingredientName: { type: 'string', default: '' },
+        note: { type: 'string', default: '' },
+        scalable: { type: 'boolean', default: true },
+      },
+      recipeSteps: {
+        recipeId: { type: 'string', default: '' },
+        position: { type: 'number', default: 0 },
+        text: { type: 'string', default: '' },
+      },
+      ingredients: {
+        name: { type: 'string', default: '' },
+        storeSection: { type: 'string', default: '' },
+      },
+      favorites: {
+        createdAt: { type: 'number', default: 0 },
+      },
+      menus: {
+        weekStart: { type: 'string', default: '' },
+        generatedBy: { enum: ['user', 'chef'], default: 'user' },
+      },
+      menuItems: {
+        menuId: { type: 'string', default: '' },
+        day: { type: 'number', default: 0 },
+        meal: { enum: ['desayuno', 'comida', 'cena'], default: 'comida' },
+        course: { type: 'string', default: '' },
+        recipeId: { type: 'string', default: '' },
+        servings: { type: 'number', default: 4 },
+      },
+      groceryItems: {
+        menuId: { type: 'string', default: '' },
+        ingredientName: { type: 'string', default: '' },
+        totalQuantity: { type: 'number', allowNull: true, default: null },
+        unit: { type: 'string', default: '' },
+        checked: { type: 'boolean', default: false },
+        extra: { type: 'boolean', default: false },
+      },
+    },
+    {
+      sampleRecipesAdded: { type: 'boolean', default: false },
+    },
+  );
+}
+
+export type RecetasStore = ReturnType<typeof createRecetasStore>;

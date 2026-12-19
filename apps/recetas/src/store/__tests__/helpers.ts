@@ -1,0 +1,24 @@
+import type { Deps, RecipeInput } from '../recipes';
+
+/** Deterministic ids and clock for tests. */
+export function testDeps(): Deps {
+  let id = 0;
+  let time = 1000;
+  return {
+    newId: () => `id-${++id}`,
+    now: () => ++time,
+  };
+}
+
+export function pastaInput(overrides: Partial<RecipeInput> = {}): RecipeInput {
+  return {
+    title: 'Pasta con jitomate',
+    baseServings: 4,
+    ingredients: [
+      { quantity: 500, unit: 'g', ingredientName: 'pasta', note: '', scalable: true },
+      { quantity: null, unit: '', ingredientName: 'sal', note: 'al gusto', scalable: false },
+    ],
+    steps: ['Cuece la pasta.', 'Sirve.'],
+    ...overrides,
+  };
+}

@@ -10,6 +10,7 @@ import { Uniwind } from 'uniwind';
 
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { es } from '@/i18n/es';
+import { StoreProvider } from '@/store/store-provider';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -26,24 +27,26 @@ export default function RootLayout() {
     <SafeAreaListener onChange={({ insets }) => Uniwind.updateInsets(insets)}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <GluestackUIProvider mode="system">
-          <Tabs screenOptions={{ headerShown: false }}>
-            <Tabs.Screen
-              name="index"
-              options={{ title: es.tabs.recipes, tabBarIcon: tabIcon('book-outline') }}
-            />
-            <Tabs.Screen
-              name="menu"
-              options={{ title: es.tabs.menu, tabBarIcon: tabIcon('calendar-outline') }}
-            />
-            <Tabs.Screen
-              name="grocery-list"
-              options={{ title: es.tabs.groceryList, tabBarIcon: tabIcon('cart-outline') }}
-            />
-            <Tabs.Screen
-              name="settings"
-              options={{ title: es.tabs.settings, tabBarIcon: tabIcon('settings-outline') }}
-            />
-          </Tabs>
+          <StoreProvider>
+            <Tabs screenOptions={{ headerShown: false }}>
+              <Tabs.Screen
+                name="index"
+                options={{ title: es.tabs.recipes, tabBarIcon: tabIcon('book-outline') }}
+              />
+              <Tabs.Screen
+                name="menu"
+                options={{ title: es.tabs.menu, tabBarIcon: tabIcon('calendar-outline') }}
+              />
+              <Tabs.Screen
+                name="grocery-list"
+                options={{ title: es.tabs.groceryList, tabBarIcon: tabIcon('cart-outline') }}
+              />
+              <Tabs.Screen
+                name="settings"
+                options={{ title: es.tabs.settings, tabBarIcon: tabIcon('settings-outline') }}
+              />
+            </Tabs>
+          </StoreProvider>
         </GluestackUIProvider>
       </GestureHandlerRootView>
     </SafeAreaListener>
