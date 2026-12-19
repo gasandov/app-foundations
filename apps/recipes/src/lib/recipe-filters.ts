@@ -7,7 +7,9 @@ export type TimeLimit = (typeof TIME_LIMITS)[number];
 
 /** What the Recetas list can be filtered by. Empty or null means "any". */
 export type RecipeFilters = Readonly<{
+  /** A `FilterChoice.key`: the cuisine normalized, so spelling variants match. */
   cuisine: string | null;
+  /** A `FilterChoice.key` for the course. */
   course: string | null;
   /** Free text matched against ingredient names; every word must match one ingredient. */
   ingredient: string;
@@ -42,8 +44,8 @@ export function totalMinutes(prepMinutes: number | null, cookMinutes: number | n
   return (prepMinutes ?? 0) + (cookMinutes ?? 0);
 }
 
-function sameText(a: string, b: string) {
-  return normalizeForSearch(a) === normalizeForSearch(b);
+function sameText(text: string, key: string) {
+  return normalizeForSearch(text) === key;
 }
 
 function matchesIngredient(ingredientNames: readonly string[], query: string) {
@@ -96,19 +98,67 @@ export function activeFilterCount(filters: RecipeFilters) {
 
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
 
+/** One Cocina or Tipo de platillo chip: the normalized key it filters by and the label shown. */
+export type FilterChoice = Readonly<{ key: string; label: string }>;
+
 /**
- * The distinct non-empty values of a text field, for the Cocina and Tipo de
- * platillo chips. Values that differ only in case, accents or spaces count
- * once, keeping the first spelling found; sorted in Spanish order.
+ * The distinct non-empty values of a text field, for the Tipo de cocina and
+ * Tipo de platillo chips. Values that differ only in case, accents or spaces
+ * share one key and are shown with the first spelling found; sorted in
+ * Spanish order.
  */
-export function distinctValues(values: readonly string[]): readonly string[] {
+export function distinctChoices(values: readonly string[]): readonly FilterChoice[] {
   const byKey = new Map<string, string>();
   for (const value of values) {
-    const trimmed = value.trim();
-    const key = normalizeForSearch(trimmed);
+    const label = value.trim();
+    const key = normalizeForSearch(label);
     if (key !== '' && !byKey.has(key)) {
-      byKey.set(key, trimmed);
+      byKey.set(key, label);
     }
   }
-  return [...byKey.values()].sort((a, b) => collator.compare(a, b));
+  return [...byKey]
+    .map(([key, label]) => ({ key, label }))
+    .sort((a, b) => collator.compare(a.label, b.label));
+}
+
+function available(key: string | null, choices: readonly FilterChoice[]) {
+  return key !== null && choices.some((choice) => choice.key === key) ? key : null;
+}
+
+/**
+ * Drops a chosen cuisine or course that no recipe has anymore (its last
+ * recipe was edited or deleted), so no filter stays on without a chip for it.
+ */
+export function withAvailableChoices(
+  filters: RecipeFilters,
+  cuisines: readonly FilterChoice[],
+  courses: readonly FilterChoice[],
+): RecipeFilters {
+  return {
+    ...filters,
+    cuisine: available(filters.cuisine, cuisines),
+    course: available(filters.course, courses),
+  };
+}
+
+export type EmptyReason =
+  'noRecipes' | 'noFavorites' | 'noSearchResults' | 'noFilterResults' | 'noFilterAndSearchResults';
+
+/** Why the Recetas list is empty, to pick the message shown. */
+export function emptyReason(
+  hasRecipes: boolean,
+  filters: RecipeFilters,
+  query: string,
+): EmptyReason {
+  if (!hasRecipes) {
+    return 'noRecipes';
+  }
+  const count = activeFilterCount(filters);
+  if (count === 0) {
+    return 'noSearchResults';
+  }
+  if (query.trim() !== '') {
+    return 'noFilterAndSearchResults';
+  }
+  return filters.favoritesOnly && count === 1 ? 'noFavorites' : 'noFilterResults';
 }

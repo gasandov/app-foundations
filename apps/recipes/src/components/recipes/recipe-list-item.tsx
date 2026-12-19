@@ -1,7 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 
-import { FAVORITE_COLOR } from '@/components/recipes/favorite-button';
+import { FavoriteIcon } from '@/components/recipes/favorite-icon';
 import { HStack } from '@/components/ui/hstack';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
@@ -32,7 +31,7 @@ export function RecipeListItem({ id, title, details, favorite }: RecipeListItemP
             <Text size="lg" bold className="shrink">
               {title}
             </Text>
-            {favorite ? <Ionicons name="heart" size={16} color={FAVORITE_COLOR} /> : null}
+            {favorite ? <FavoriteIcon filled size={16} /> : null}
           </HStack>
           {details === '' ? null : <Text className="text-muted-foreground">{details}</Text>}
         </VStack>

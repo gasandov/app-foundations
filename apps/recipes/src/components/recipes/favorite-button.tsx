@@ -1,12 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
-
+import { FavoriteIcon } from '@/components/recipes/favorite-icon';
 import { Button, ButtonText } from '@/components/ui/button';
 import { es } from '@/i18n/es';
 import { useHasRow } from '@/store/hooks';
 import { toggleFavorite } from '@/store/recipes';
 import { useAppStore } from '@/store/store-provider';
-
-export const FAVORITE_COLOR = '#e11d48';
 
 /** Marks or unmarks a recipe as favorite; the label says what a tap will do. */
 export function FavoriteButton({ recipeId }: Readonly<{ recipeId: string }>) {
@@ -18,7 +15,7 @@ export function FavoriteButton({ recipeId }: Readonly<{ recipeId: string }>) {
       className="min-h-11 self-start"
       onPress={() => toggleFavorite(store, recipeId)}
     >
-      <Ionicons name={favorite ? 'heart' : 'heart-outline'} size={18} color={FAVORITE_COLOR} />
+      <FavoriteIcon filled={favorite} size={18} />
       <ButtonText>{favorite ? es.favorites.remove : es.favorites.add}</ButtonText>
     </Button>
   );

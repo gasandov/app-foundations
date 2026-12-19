@@ -15,27 +15,32 @@ import { es } from '@/i18n/es';
 import { recipeDetails } from '@/lib/recipe-details';
 import {
   activeFilterCount,
-  distinctValues,
+  distinctChoices,
+  emptyReason,
+  type EmptyReason,
   filterRecipes,
   NO_FILTERS,
   type RecipeFilters,
+  withAvailableChoices,
 } from '@/lib/recipe-filters';
 import { searchRecipes } from '@/lib/recipe-search';
 import { useTable } from '@/store/hooks';
 import { filterableRecipesFromTables } from '@/store/recipes';
 
-/** The message shown when the list is empty, depending on why. */
-function emptyMessage(hasRecipes: boolean, filters: RecipeFilters, query: string) {
-  if (!hasRecipes) {
-    return es.recipes.empty(es.recipeActions.add);
+/** The message shown when the list is empty, by why it is empty. */
+function emptyMessage(reason: EmptyReason, query: string) {
+  switch (reason) {
+    case 'noRecipes':
+      return es.recipes.empty(es.recipeActions.add);
+    case 'noSearchResults':
+      return es.recipes.noResults(query.trim());
+    case 'noFavorites':
+      return es.recipeFilters.noFavorites(es.favorites.add);
+    case 'noFilterResults':
+      return es.recipeFilters.noResults;
+    case 'noFilterAndSearchResults':
+      return es.recipeFilters.noResultsWithSearch;
   }
-  if (activeFilterCount(filters) === 0) {
-    return es.recipes.noResults(query.trim());
-  }
-  if (filters.favoritesOnly && activeFilterCount(filters) === 1 && query.trim() === '') {
-    return es.recipeFilters.noFavorites(es.favorites.add);
-  }
-  return es.recipeFilters.noResults;
 }
 
 export default function RecipesScreen() {
@@ -43,26 +48,31 @@ export default function RecipesScreen() {
   const recipeIngredients = useTable('recipeIngredients');
   const favorites = useTable('favorites');
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<RecipeFilters>(NO_FILTERS);
+  const [chosenFilters, setFilters] = useState<RecipeFilters>(NO_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
 
   const all = useMemo(
     () => filterableRecipesFromTables({ recipes, recipeIngredients, favorites }),
     [recipes, recipeIngredients, favorites],
   );
+  const cuisines = useMemo(() => distinctChoices(all.map((recipe) => recipe.cuisine)), [all]);
+  const courses = useMemo(() => distinctChoices(all.map((recipe) => recipe.course)), [all]);
+  // A cuisine or course whose last recipe was edited or deleted no longer filters.
+  const filters = useMemo(
+    () => withAvailableChoices(chosenFilters, cuisines, courses),
+    [chosenFilters, cuisines, courses],
+  );
   const results = useMemo(
     () => searchRecipes(filterRecipes(all, filters), query),
     [all, filters, query],
   );
-  const cuisines = useMemo(() => distinctValues(all.map((recipe) => recipe.cuisine)), [all]);
-  const courses = useMemo(() => distinctValues(all.map((recipe) => recipe.course)), [all]);
   const hasRecipes = all.length > 0;
   // Favoritas has its own chip, so the Filtros button counts only the others.
   const panelFilterCount = activeFilterCount({ ...filters, favoritesOnly: false });
   const strings = es.recipeFilters;
 
   function changeFilters(changes: Partial<RecipeFilters>) {
-    setFilters((current) => ({ ...current, ...changes }));
+    setFilters({ ...filters, ...changes });
   }
 
   // The header scrolls with the list, so an open filter panel never squeezes the results.
@@ -131,7 +141,7 @@ export default function RecipesScreen() {
       {results.length === 0 ? (
         // Shown in the header, not FlatList's ListEmptyComponent, which crashes on web with styled children.
         <Text className="py-4 text-muted-foreground">
-          {emptyMessage(hasRecipes, filters, query)}
+          {emptyMessage(emptyReason(hasRecipes, filters, query), query)}
         </Text>
       ) : null}
     </VStack>

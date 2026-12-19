@@ -37,11 +37,12 @@ export function ChoiceChips<T extends string | number>({
         accessibilityLabel={label}
         contentContainerClassName="gap-2"
       >
-        {all.map((option) => {
+        {all.map((option, index) => {
           const selected = option.value === value;
           return (
             <Button
-              key={option.value ?? 'any'}
+              // Index first: a user's cuisine could be spelled like the "any" chip.
+              key={`${index}-${option.label}`}
               size="sm"
               variant={selected ? 'default' : 'outline'}
               className="min-h-11"

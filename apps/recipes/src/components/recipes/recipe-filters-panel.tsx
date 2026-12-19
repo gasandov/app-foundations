@@ -4,13 +4,18 @@ import { Input, InputField } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
-import { type RecipeFilters, TIME_LIMITS, type TimeLimit } from '@/lib/recipe-filters';
+import {
+  type FilterChoice,
+  type RecipeFilters,
+  TIME_LIMITS,
+  type TimeLimit,
+} from '@/lib/recipe-filters';
 
 type RecipeFiltersPanelProps = Readonly<{
   filters: RecipeFilters;
   /** Cuisines and courses found in the saved recipes. */
-  cuisines: readonly string[];
-  courses: readonly string[];
+  cuisines: readonly FilterChoice[];
+  courses: readonly FilterChoice[];
   onChange: (changes: Partial<RecipeFilters>) => void;
   onClear: () => void;
 }>;
@@ -20,11 +25,11 @@ const TIME_OPTIONS: readonly ChipOption<TimeLimit>[] = TIME_LIMITS.map((minutes)
   label: es.recipeFilters.upToMinutes(minutes),
 }));
 
-function textOptions(values: readonly string[]): readonly ChipOption<string>[] {
-  return values.map((value) => ({ value, label: value }));
+function choiceOptions(choices: readonly FilterChoice[]): readonly ChipOption<string>[] {
+  return choices.map(({ key, label }) => ({ value: key, label }));
 }
 
-/** The Cocina, Tipo de platillo, Tiempo and Ingrediente filters of the Recetas list. */
+/** The Tipo de cocina, Tipo de platillo, Tiempo and Ingrediente filters of the Recetas list. */
 export function RecipeFiltersPanel({
   filters,
   cuisines,
@@ -38,7 +43,7 @@ export function RecipeFiltersPanel({
       {cuisines.length > 0 ? (
         <ChoiceChips
           label={strings.cuisine}
-          options={textOptions(cuisines)}
+          options={choiceOptions(cuisines)}
           value={filters.cuisine}
           onChange={(cuisine) => onChange({ cuisine })}
         />
@@ -46,7 +51,7 @@ export function RecipeFiltersPanel({
       {courses.length > 0 ? (
         <ChoiceChips
           label={strings.course}
-          options={textOptions(courses)}
+          options={choiceOptions(courses)}
           value={filters.course}
           onChange={(course) => onChange({ course })}
         />

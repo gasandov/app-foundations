@@ -29,7 +29,7 @@ export const es = {
     showFilters: 'Mostrar filtros',
     hideFilters: 'Ocultar filtros',
     any: 'Cualquiera',
-    cuisine: 'Cocina',
+    cuisine: 'Tipo de cocina',
     course: 'Tipo de platillo',
     time: 'Tiempo',
     upToMinutes: (minutes: number) => (minutes === 60 ? 'Hasta 1 hora' : `Hasta ${minutes} min`),
@@ -38,8 +38,9 @@ export const es = {
     ingredientLabel: 'Filtrar por ingrediente',
     clear: 'Quitar filtros',
     noResults: 'No hay recetas con estos filtros.',
+    noResultsWithSearch: 'No hay recetas con estos filtros y esta búsqueda.',
     noFavorites: (addLabel: string) =>
-      `Aún no tienes favoritas. Abre una receta y toca «${addLabel}».`,
+      `Aún no tienes recetas favoritas. Abre una receta y toca «${addLabel}».`,
   },
   favorites: {
     add: 'Agregar a favoritas',

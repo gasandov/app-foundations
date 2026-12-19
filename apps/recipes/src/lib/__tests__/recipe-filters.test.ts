@@ -1,11 +1,13 @@
 import {
   activeFilterCount,
-  distinctValues,
+  distinctChoices,
+  emptyReason,
   type FilterableRecipe,
   filterRecipes,
   NO_FILTERS,
   type RecipeFilters,
   totalMinutes,
+  withAvailableChoices,
 } from '../recipe-filters';
 
 function recipe(overrides: Partial<FilterableRecipe> & Pick<FilterableRecipe, 'id'>) {
@@ -56,14 +58,20 @@ describe('filterRecipes', () => {
     expect(ids({})).toEqual(['enchiladas', 'arroz', 'pasta', 'flan']);
   });
 
-  it('filters by cuisine ignoring case, accents and spaces', () => {
-    expect(ids({ cuisine: 'Mexicana' })).toEqual(['enchiladas', 'arroz']);
-    expect(ids({ cuisine: 'ITALIANA' })).toEqual(['pasta']);
+  it('filters by cuisine key, matching spellings that differ in case and spaces', () => {
+    expect(ids({ cuisine: 'mexicana' })).toEqual(['enchiladas', 'arroz']);
+    expect(ids({ cuisine: 'italiana' })).toEqual(['pasta']);
   });
 
-  it('filters by course', () => {
+  it('filters by course key, matching spellings with or without accents', () => {
     expect(ids({ course: 'guarnicion' })).toEqual(['arroz']);
-    expect(ids({ course: 'Plato fuerte' })).toEqual(['enchiladas', 'pasta']);
+    expect(ids({ course: 'plato fuerte' })).toEqual(['enchiladas', 'pasta']);
+  });
+
+  it('uses keys from distinctChoices', () => {
+    const [italiana, mexicana] = distinctChoices(recipes.map((r) => r.cuisine));
+    expect(ids({ cuisine: mexicana?.key ?? null })).toEqual(['enchiladas', 'arroz']);
+    expect(ids({ cuisine: italiana?.key ?? null })).toEqual(['pasta']);
   });
 
   it('filters by part of an ingredient name, ignoring accents', () => {
@@ -88,10 +96,10 @@ describe('filterRecipes', () => {
   });
 
   it('combines filters', () => {
-    expect(ids({ favoritesOnly: true, course: 'Plato fuerte', ingredient: 'jitomate' })).toEqual([
+    expect(ids({ favoritesOnly: true, course: 'plato fuerte', ingredient: 'jitomate' })).toEqual([
       'pasta',
     ]);
-    expect(ids({ cuisine: 'Mexicana', maxMinutes: 30 })).toEqual(['arroz']);
+    expect(ids({ cuisine: 'mexicana', maxMinutes: 30 })).toEqual(['arroz']);
   });
 });
 
@@ -123,21 +131,79 @@ describe('activeFilterCount', () => {
   });
 });
 
-describe('distinctValues', () => {
-  it('drops empty values and duplicates that differ in case, accents or spaces', () => {
-    expect(distinctValues(['Mexicana', ' mexicana', '', 'Italiana', 'MEXICANA', '  '])).toEqual([
-      'Italiana',
-      'Mexicana',
+describe('distinctChoices', () => {
+  it('drops empty values and gives one key to spellings that differ in case, accents or spaces', () => {
+    expect(distinctChoices(['Mexicana', ' mexicana', '', 'Italiana', 'MEXICANA', '  '])).toEqual([
+      { key: 'italiana', label: 'Italiana' },
+      { key: 'mexicana', label: 'Mexicana' },
     ]);
-    expect(distinctValues(['Guarnición', 'guarnicion'])).toEqual(['Guarnición']);
+    expect(distinctChoices(['Guarnición', 'guarnicion'])).toEqual([
+      { key: 'guarnicion', label: 'Guarnición' },
+    ]);
+  });
+
+  it('keeps the same key when the shown spelling changes', () => {
+    expect(distinctChoices(['Guarnicion'])[0]?.key).toBe(distinctChoices(['Guarnición'])[0]?.key);
   });
 
   it('sorts in Spanish alphabetical order', () => {
-    expect(distinctValues(['Postre', 'Ñoño', 'Entrada', 'Sopa'])).toEqual([
+    expect(distinctChoices(['Postre', 'Ñoño', 'Entrada', 'Sopa']).map((c) => c.label)).toEqual([
       'Entrada',
       'Ñoño',
       'Postre',
       'Sopa',
     ]);
+  });
+});
+
+describe('withAvailableChoices', () => {
+  const cuisines = distinctChoices(['Mexicana']);
+  const courses = distinctChoices(['Postre']);
+
+  it('keeps choices that still exist', () => {
+    const filters = {
+      ...NO_FILTERS,
+      cuisine: 'mexicana',
+      course: 'postre',
+      maxMinutes: 30 as const,
+    };
+    expect(withAvailableChoices(filters, cuisines, courses)).toEqual(filters);
+  });
+
+  it('drops a cuisine or course no recipe has anymore', () => {
+    expect(
+      withAvailableChoices(
+        { ...NO_FILTERS, cuisine: 'italiana', course: 'sopa', favoritesOnly: true },
+        cuisines,
+        [],
+      ),
+    ).toEqual({ ...NO_FILTERS, favoritesOnly: true });
+  });
+});
+
+describe('emptyReason', () => {
+  it('says there are no recipes first', () => {
+    expect(emptyReason(false, { ...NO_FILTERS, favoritesOnly: true }, 'sopa')).toBe('noRecipes');
+  });
+
+  it('blames the search when no filter is on', () => {
+    expect(emptyReason(true, NO_FILTERS, 'sopa')).toBe('noSearchResults');
+  });
+
+  it('says there are no favorites when only Favoritas is on and nothing is searched', () => {
+    expect(emptyReason(true, { ...NO_FILTERS, favoritesOnly: true }, ' ')).toBe('noFavorites');
+  });
+
+  it('blames the filters when nothing is searched', () => {
+    expect(emptyReason(true, { ...NO_FILTERS, maxMinutes: 15 }, '')).toBe('noFilterResults');
+    expect(emptyReason(true, { ...NO_FILTERS, favoritesOnly: true, maxMinutes: 15 }, '')).toBe(
+      'noFilterResults',
+    );
+  });
+
+  it('blames filters and search together when both are on', () => {
+    expect(emptyReason(true, { ...NO_FILTERS, favoritesOnly: true }, 'sopa')).toBe(
+      'noFilterAndSearchResults',
+    );
   });
 });
