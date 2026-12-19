@@ -13,6 +13,23 @@ export const es = {
   recipes: {
     title: 'Recetas',
     empty: 'Aún no tienes recetas. Pronto podrás agregar la primera.',
+    searchPlaceholder: 'Buscar receta',
+    searchLabel: 'Buscar recetas por nombre',
+    noResults: (query: string) => `No hay recetas que coincidan con «${query}».`,
+    minutes: (minutes: number) => `${minutes} min`,
+    openRecipe: (title: string) => `Abrir receta: ${title}`,
+  },
+  recipeDetail: {
+    notFound: 'No encontramos esta receta. Puede que se haya borrado.',
+    servings: 'Porciones',
+    fewerServings: 'Menos porciones',
+    moreServings: 'Más porciones',
+    servingsValue: (servings: number) => `${servings} porciones`,
+    ingredients: 'Ingredientes',
+    steps: 'Preparación',
+    ingredientWithUnit: (amount: string, name: string) => `${amount} de ${name}`,
+    ingredientCount: (amount: string, name: string) => `${amount} ${name}`,
+    stepNumber: (position: number) => `Paso ${position}`,
   },
   menu: {
     title: 'Menú semanal',

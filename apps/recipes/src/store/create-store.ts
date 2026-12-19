@@ -1,4 +1,4 @@
-import { createMergeableStore } from 'tinybase/with-schemas';
+import { createMergeableStore, type MergeableStore } from 'tinybase/with-schemas';
 
 import { UNIT_CODES } from '@/lib/units';
 
@@ -77,3 +77,6 @@ export function createAppStore() {
 }
 
 export type AppStore = ReturnType<typeof createAppStore>;
+
+/** The store's tables and values schemas, for typing TinyBase's React hooks. */
+export type AppSchemas = AppStore extends MergeableStore<infer Schemas> ? Schemas : never;

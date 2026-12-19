@@ -1,6 +1,0 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { es } from '@/i18n/es';
-
-export default function RecipesScreen() {
-  return <PlaceholderScreen title={es.recipes.title} message={es.recipes.empty} />;
-}

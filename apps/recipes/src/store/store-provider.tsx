@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { createAppStore, type AppStore } from './create-store';
+import { TinyBaseProvider } from './hooks';
 import { createAppPersister, hasSavedData } from './persister';
 import { addSampleRecipes } from './sample-recipes';
 
@@ -67,7 +68,11 @@ export function StoreProvider({ children }: Readonly<PropsWithChildren>) {
   if (!ready) {
     return null;
   }
-  return <StoreContext value={store}>{children}</StoreContext>;
+  return (
+    <StoreContext value={store}>
+      <TinyBaseProvider store={store}>{children}</TinyBaseProvider>
+    </StoreContext>
+  );
 }
 
 /** The app's store. Use inside StoreProvider. */
