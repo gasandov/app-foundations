@@ -25,6 +25,26 @@ const H4 = withUniwind(H4Base);
 const H5 = withUniwind(H5Base);
 const H6 = withUniwind(H6Base);
 
+function headingTag(size: IHeadingProps['size']) {
+  switch (size) {
+    case '5xl':
+    case '4xl':
+    case '3xl':
+      return H1;
+    case '2xl':
+      return H2;
+    case 'xl':
+      return H3;
+    case 'md':
+      return H5;
+    case 'sm':
+    case 'xs':
+      return H6;
+    default:
+      return H4;
+  }
+}
+
 const MappedHeading = memo(
   forwardRef<React.ComponentRef<typeof H1>, IHeadingProps>(function MappedHeading(
     {
@@ -41,144 +61,26 @@ const MappedHeading = memo(
     },
     ref,
   ) {
-    switch (size) {
-      case '5xl':
-      case '4xl':
-      case '3xl':
-        return (
-          <H1
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      case '2xl':
-        return (
-          <H2
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      case 'xl':
-        return (
-          <H3
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      case 'lg':
-        return (
-          <H4
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      case 'md':
-        return (
-          <H5
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      case 'sm':
-      case 'xs':
-        return (
-          <H6
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-      default:
-        return (
-          <H4
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            // @ts-expect-error : type issue
-            ref={ref}
-          />
-        );
-    }
+    const Tag = headingTag(size);
+    return (
+      <Tag
+        className={headingStyle({
+          size,
+          isTruncated,
+          bold,
+          underline,
+          strikeThrough,
+          sub,
+          italic,
+          highlight,
+          class: className,
+        })}
+        {...props}
+        // @ts-expect-error -- @expo/html-elements types the heading ref as a union TypeScript
+        // can't assign; the ref works at runtime. Was repeated in every switch case before.
+        ref={ref}
+      />
+    );
   }),
 );
 
@@ -194,13 +96,13 @@ const Heading = memo(
         <AsComp
           className={headingStyle({
             size,
-            isTruncated: isTruncated,
-            bold: bold,
-            underline: underline,
-            strikeThrough: strikeThrough,
-            sub: sub,
-            italic: italic,
-            highlight: highlight,
+            isTruncated,
+            bold,
+            underline,
+            strikeThrough,
+            sub,
+            italic,
+            highlight,
             class: className,
           })}
           {...props}

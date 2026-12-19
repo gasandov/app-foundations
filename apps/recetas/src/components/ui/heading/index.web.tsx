@@ -8,6 +8,26 @@ type IHeadingProps = Readonly<
     }
 >;
 
+function headingTag(size: IHeadingProps['size']): 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' {
+  switch (size) {
+    case '5xl':
+    case '4xl':
+    case '3xl':
+      return 'h1';
+    case '2xl':
+      return 'h2';
+    case 'xl':
+      return 'h3';
+    case 'md':
+      return 'h5';
+    case 'sm':
+    case 'xs':
+      return 'h6';
+    default:
+      return 'h4';
+  }
+}
+
 const MappedHeading = memo(
   forwardRef<HTMLHeadingElement, IHeadingProps>(function MappedHeading(
     {
@@ -24,137 +44,24 @@ const MappedHeading = memo(
     },
     ref,
   ) {
-    switch (size) {
-      case '5xl':
-      case '4xl':
-      case '3xl':
-        return (
-          <h1
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      case '2xl':
-        return (
-          <h2
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      case 'xl':
-        return (
-          <h3
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      case 'lg':
-        return (
-          <h4
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      case 'md':
-        return (
-          <h5
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      case 'sm':
-      case 'xs':
-        return (
-          <h6
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-      default:
-        return (
-          <h4
-            className={headingStyle({
-              size,
-              isTruncated: isTruncated,
-              bold: bold,
-              underline: underline,
-              strikeThrough: strikeThrough,
-              sub: sub,
-              italic: italic,
-              highlight: highlight,
-              class: className,
-            })}
-            {...props}
-            ref={ref}
-          />
-        );
-    }
+    const Tag = headingTag(size);
+    return (
+      <Tag
+        className={headingStyle({
+          size,
+          isTruncated,
+          bold,
+          underline,
+          strikeThrough,
+          sub,
+          italic,
+          highlight,
+          class: className,
+        })}
+        {...props}
+        ref={ref}
+      />
+    );
   }),
 );
 
@@ -170,13 +77,13 @@ const Heading = memo(
         <AsComp
           className={headingStyle({
             size,
-            isTruncated: isTruncated,
-            bold: bold,
-            underline: underline,
-            strikeThrough: strikeThrough,
-            sub: sub,
-            italic: italic,
-            highlight: highlight,
+            isTruncated,
+            bold,
+            underline,
+            strikeThrough,
+            sub,
+            italic,
+            highlight,
             class: className,
           })}
           {...props}

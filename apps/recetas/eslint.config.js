@@ -13,6 +13,10 @@ module.exports = defineConfig([
       'import/no-duplicates': 'error',
       // Component props must be read-only (`Readonly<Props>` or `readonly` fields).
       'react/prefer-read-only-props': 'error',
+      // Write `{ bold }`, not `{ bold: bold }`.
+      'object-shorthand': ['error', 'always'],
+      // No two switch cases with the same test.
+      'no-duplicate-case': 'error',
     },
   },
 ]);

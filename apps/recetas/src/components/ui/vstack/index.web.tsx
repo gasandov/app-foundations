@@ -13,7 +13,7 @@ const VStack = React.forwardRef<React.ComponentRef<'div'>, IVStackProps>(functio
     <div
       className={vstackStyle({
         space,
-        reversed: reversed,
+        reversed,
         class: className,
       })}
       {...props}

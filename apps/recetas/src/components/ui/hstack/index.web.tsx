@@ -14,7 +14,7 @@ const HStack = React.forwardRef<React.ComponentRef<'div'>, IHStackProps>(functio
     <div
       className={hstackStyle({
         space,
-        reversed: reversed,
+        reversed,
         class: className,
       })}
       {...props}

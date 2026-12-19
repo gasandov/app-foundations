@@ -24,14 +24,14 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(fun
   return (
     <RNText
       className={textStyle({
-        isTruncated: isTruncated,
-        bold: bold,
-        underline: underline,
-        strikeThrough: strikeThrough,
+        isTruncated,
+        bold,
+        underline,
+        strikeThrough,
         size,
-        sub: sub,
-        italic: italic,
-        highlight: highlight,
+        sub,
+        italic,
+        highlight,
         class: className,
       })}
       {...props}
