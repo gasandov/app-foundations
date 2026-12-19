@@ -12,3 +12,4 @@ Spanish-language app to store recipes, plan a weekly menu (manually or with the 
 - Quantity scaling and grocery-list aggregation are pure functions with unit tests.
 - Local-first: the app must work fully without an account. Never put a screen behind sign-in; sign-in exists only to sync across devices.
 - Data lives in a TinyBase store with client-generated UUIDs; sync goes through Cloudflare Durable Objects ([0009](../../docs/decisions/0009-tinybase-sync.md)).
+- UI components come from the gluestack CLI into `src/components/ui/`. They are our code once copied: after adding one, run `pnpm --filter @apps/recetas exec eslint src/components/ui --fix`, then remove needless casts and keep its props `Readonly`.

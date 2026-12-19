@@ -14,7 +14,7 @@ import { es } from '@/i18n/es';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 function tabIcon(name: IconName) {
-  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+  return function TabIcon({ color, size }: { readonly color: ColorValue; readonly size: number }) {
     return (
       <Ionicons name={name} color={typeof color === 'string' ? color : undefined} size={size} />
     );

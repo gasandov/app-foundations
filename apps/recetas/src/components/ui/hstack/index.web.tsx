@@ -2,7 +2,9 @@ import React from 'react';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { hstackStyle } from './styles';
 
-type IHStackProps = React.ComponentPropsWithoutRef<'div'> & VariantProps<typeof hstackStyle>;
+type IHStackProps = Readonly<
+  React.ComponentPropsWithoutRef<'div'> & VariantProps<typeof hstackStyle>
+>;
 
 const HStack = React.forwardRef<React.ComponentRef<'div'>, IHStackProps>(function HStack(
   { className, space, reversed, ...props },
@@ -12,7 +14,7 @@ const HStack = React.forwardRef<React.ComponentRef<'div'>, IHStackProps>(functio
     <div
       className={hstackStyle({
         space,
-        reversed: reversed as boolean,
+        reversed,
         class: className,
       })}
       {...props}

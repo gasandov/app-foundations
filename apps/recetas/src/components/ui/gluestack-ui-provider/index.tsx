@@ -10,9 +10,9 @@ export function GluestackUIProvider({
   mode = 'dark',
   ...props
 }: {
-  mode?: ModeType;
-  children?: React.ReactNode;
-  style?: ViewProps['style'];
+  readonly mode?: ModeType;
+  readonly children?: React.ReactNode;
+  readonly style?: ViewProps['style'];
 }) {
   useEffect(() => {
     if (mode === 'system') {
