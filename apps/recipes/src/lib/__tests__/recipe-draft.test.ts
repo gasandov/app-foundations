@@ -5,6 +5,7 @@ import {
   draftFromRecipe,
   emptyDraft,
   emptyIngredient,
+  keepSavedFields,
   parseDraft,
   type RecipeDraft,
 } from '../recipe-draft';
@@ -195,5 +196,18 @@ describe('draftFromRecipe', () => {
 
   it('gives an empty step row when the recipe has no steps', () => {
     expect(draftFromRecipe({ ...recipe, steps: [] }).steps).toEqual(['']);
+  });
+
+  it('keeps the saved photo and source type when the edit is saved', () => {
+    const saved: Recipe = { ...recipe, photoUri: 'file:///arroz.jpg', sourceType: 'instagram' };
+    const result = parseDraft(draftFromRecipe(saved));
+    if (!result.ok) {
+      throw new Error('expected the draft to parse');
+    }
+    expect(keepSavedFields(result.input, saved)).toEqual({
+      ...result.input,
+      photoUri: 'file:///arroz.jpg',
+      sourceType: 'instagram',
+    });
   });
 });

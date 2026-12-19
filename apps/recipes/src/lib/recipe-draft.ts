@@ -201,3 +201,11 @@ export function parseDraft(draft: RecipeDraft): ParseResult {
     },
   };
 }
+
+/**
+ * The form doesn't edit the photo or where the recipe came from, so an edit
+ * keeps the saved values instead of resetting them.
+ */
+export function keepSavedFields(input: RecipeInput, saved: Recipe): RecipeInput {
+  return { ...input, photoUri: saved.photoUri, sourceType: saved.sourceType };
+}
