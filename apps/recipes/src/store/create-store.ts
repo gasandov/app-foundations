@@ -10,7 +10,7 @@ import { UNIT_CODES } from '@/lib/units';
  * Durable Objects (decision 0009) can be added later without migrating data.
  * Every row id is a client-generated UUID, except `favorites`, whose row id
  * is the recipe id so a recipe can only be a favorite once, and `menus`, whose
- * row id is made from its week (see `menuIdForWeek`).
+ * row id is made from its week (see `menuIdForWeek` and decision 0015).
  */
 export function createAppStore() {
   return createMergeableStore().setSchema(
