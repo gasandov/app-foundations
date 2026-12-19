@@ -15,7 +15,7 @@ These are defaults, not decisions. Palettes, flows and anything with lasting imp
 ## 2. Color and palettes
 
 ### Rules for any palette
-- **Roles, not raw colors.** Define tokens: `primary`, `onPrimary`, `secondary`, `background`, `surface`, `text`, `textMuted`, `border`, `success`, `warning`, `error`, `info`. Components use tokens only, never hex values. Light and dark values for each.
+- **Roles, not raw colors** (root `CLAUDE.md`, rule 10). Define tokens: `primary`, `onPrimary`, `secondary`, `background`, `surface`, `text`, `textMuted`, `border`, `success`, `warning`, `error`, `info`. Components use tokens only, never hex values. Light and dark values for each.
 - **Contrast (WCAG 2.2 AA):** body text ≥ 4.5:1, large text (≥ 18 pt, or 14 pt bold) and icons/controls ≥ 3:1 against their background. Check both themes.
 - **60-30-10:** about 60% neutral background, 30% surfaces/secondary, 10% accent. The accent marks the main action, so it loses its meaning if used everywhere.
 - **Never color alone.** Pair color with an icon, text or shape (errors, selected chips, status), for color-blind users.

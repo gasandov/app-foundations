@@ -54,8 +54,11 @@ approved adding `expo-image-manipulator`.
 ## Consequences
 - Photos survive cache clears and page reloads, and the TinyBase store holds
   only short URIs.
-- The recipe list will show photos in a two-column grid (owner's choice,
-  2026-12-19), built in its own PR. That PR may add a small thumbnail per
-  photo if 1600 px photos make scrolling slow.
+- The recipe list shows photos in a grid (owner's choice, 2026-12-19): two
+  columns on phones, three or four on wide screens. Each kept photo also gets
+  a thumbnail (longest side 600 px, `THUMBNAIL_MAX_SIDE`), saved next to it as
+  `<uuid>.thumb.jpg` on phones and `<uuid>.thumb` on web, so the grid never
+  loads 1600 px photos. Photos kept before thumbnails existed show at full
+  size. Deleting a photo deletes its thumbnail.
 - Sync (0009) must upload photos to R2 and rewrite `photoUri` on other devices.
   `photo:` URIs are local to one device, so they never sync as they are.

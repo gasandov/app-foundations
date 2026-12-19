@@ -11,7 +11,8 @@ type RecipePhotoProps = Readonly<{
 /** A recipe photo at 4:3, as wide as its container. */
 export function RecipePhoto({ uri, label }: RecipePhotoProps) {
   const source = usePhotoSource(uri);
-  if (uri === '') {
+  // No photo, or a saved one that is missing: draw nothing.
+  if (uri === '' || source === undefined) {
     return null;
   }
   return (

@@ -1,7 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
-
-/** Rose red, readable on both the light and the dark theme backgrounds. */
-const FAVORITE_COLOR = '#e11d48';
+import { ThemedIonicons } from '@/components/themed-icon';
 
 type FavoriteIconProps = Readonly<{
   /** Filled heart when true, outline when false. */
@@ -12,10 +9,10 @@ type FavoriteIconProps = Readonly<{
 /** The heart shown on favorite recipes. Decorative: nearby text says the same. */
 export function FavoriteIcon({ filled, size }: FavoriteIconProps) {
   return (
-    <Ionicons
+    <ThemedIonicons
       name={filled ? 'heart' : 'heart-outline'}
       size={size}
-      color={FAVORITE_COLOR}
+      colorClassName="accent-favorite"
       accessibilityElementsHidden
       importantForAccessibility="no"
     />

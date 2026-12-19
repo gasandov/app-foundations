@@ -18,6 +18,7 @@ This repository is a monorepo that holds a reusable development kit and every ap
 7. **No needless type assertions.** Don't write `x as T` (or `!`) when narrowing, a type guard or a better type works. If one is truly needed, add a comment saying why.
 8. **Clean code basics.** One import statement per module, type imports included (`import { a, type B }`); component props are read-only (`Readonly<Props>` or `readonly` fields); object shorthand (`{ bold }`, not `{ bold: bold }`); no copy-pasted branches (merge identical `switch` cases, pull repeated JSX into one place). ESLint enforces what it can (`import/no-duplicates`, `react/prefer-read-only-props`, `object-shorthand`, `no-duplicate-case`) on all code, generated UI components included.
 9. **Tests with logic.** Business logic (calculations, parsing, data transforms) ships with automated tests. Screens get a manual check list in the PR.
+10. **Theme colors only.** Every app uses the same theme system: color roles defined once as tokens (CSS variables with light and dark values in the app's `global.css`), used through classes such as `bg-primary`, `text-muted-foreground` or `accent-<token>` for icon colors. Never hard-code a color (`#e11d48`, `rgb(…)`) in code; if no token fits, add one to the theme. Each app may have its own palette, but not its own system. ESLint enforces it (`no-restricted-syntax` on hex, `rgb()` and `hsl()` literals in `src/`).
 
 ## Development cycle
 Follow `docs/workflow.md`: spec → decisions → plan → build → review → release. Each step has a skill in `.claude/skills/`.

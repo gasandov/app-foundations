@@ -1,5 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { ImageManipulator, type ImageRef, SaveFormat } from 'expo-image-manipulator';
 
 import {
   fitWithin,
@@ -7,6 +7,8 @@ import {
   keptPhotoKey,
   needsKeeping,
   PHOTO_MAX_SIDE,
+  THUMBNAIL_MAX_SIDE,
+  thumbnailKey,
 } from './photo-files';
 import { newId } from './uuid';
 
@@ -22,19 +24,33 @@ export function keptPhotoFile(uri: string): File | undefined {
   return key === undefined ? undefined : new File(photoFolder(), key);
 }
 
-/** Shrinks a photo to PHOTO_MAX_SIDE and saves it as a JPEG in the cache. */
-async function shrink(uri: string): Promise<File> {
+/** The file of a kept photo's thumbnail, or undefined if the URI isn't a kept photo. */
+export function keptThumbnailFile(uri: string): File | undefined {
+  const key = keptPhotoKey(uri);
+  return key === undefined ? undefined : new File(photoFolder(), thumbnailKey(key));
+}
+
+/** Draws an image with its longest side at most `maxSide` and saves it as a JPEG in the cache. */
+async function saveShrunk(original: ImageRef, maxSide: number): Promise<File> {
+  const resized = await ImageManipulator.manipulate(original)
+    .resize(fitWithin(original.width, original.height, maxSide))
+    .renderAsync();
+  try {
+    const saved = await resized.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
+    return new File(saved.uri);
+  } finally {
+    resized.release();
+  }
+}
+
+/** Shrinks a photo to PHOTO_MAX_SIDE, and makes its grid thumbnail, as JPEGs in the cache. */
+async function shrink(uri: string): Promise<Readonly<{ photo: File; thumbnail: File }>> {
   const original = await ImageManipulator.manipulate(uri).renderAsync();
   try {
-    const resized = await ImageManipulator.manipulate(original)
-      .resize(fitWithin(original.width, original.height, PHOTO_MAX_SIDE))
-      .renderAsync();
-    try {
-      const saved = await resized.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
-      return new File(saved.uri);
-    } finally {
-      resized.release();
-    }
+    return {
+      photo: await saveShrunk(original, PHOTO_MAX_SIDE),
+      thumbnail: await saveShrunk(original, THUMBNAIL_MAX_SIDE),
+    };
   } finally {
     original.release();
   }
@@ -50,23 +66,32 @@ export async function keepPhoto(uri: string): Promise<string> {
   if (!needsKeeping(uri)) {
     return uri;
   }
-  const shrunk = await shrink(uri);
+  const { photo, thumbnail } = await shrink(uri);
   const folder = photoFolder();
   folder.create({ intermediates: true, idempotent: true });
   const name = `${newId()}.jpg`;
-  await shrunk.move(new File(folder, name));
-  return `${KEPT_PHOTO_PREFIX}${name}`;
+  // The thumbnail goes first: a photo is only kept once both files are in place.
+  const kept = `${KEPT_PHOTO_PREFIX}${name}`;
+  try {
+    await thumbnail.move(new File(folder, thumbnailKey(name)));
+    await photo.move(new File(folder, name));
+  } catch (error) {
+    removePhoto(kept); // Leave no half-kept photo behind.
+    throw error;
+  }
+  return kept;
 }
 
-/** Deletes a kept photo, once no recipe uses it. A failure only leaves a stray file. */
+/** Deletes a kept photo and its thumbnail, once no recipe uses them. A failure only leaves stray files. */
 export function removePhoto(uri: string): void {
-  try {
-    const file = keptPhotoFile(uri);
-    if (file?.exists === true) {
-      file.delete();
+  for (const file of [keptPhotoFile(uri), keptThumbnailFile(uri)]) {
+    try {
+      if (file?.exists === true) {
+        file.delete();
+      }
+    } catch {
+      // Nothing to undo: the recipe no longer points at the file.
     }
-  } catch {
-    // Nothing to undo: the recipe no longer points at the file.
   }
 }
 

@@ -1,4 +1,4 @@
-import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete } from '../photo-files';
+import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete, thumbnailKey } from '../photo-files';
 
 describe('fitWithin', () => {
   it('shrinks a landscape photo to the longest side', () => {
@@ -29,6 +29,19 @@ describe('keptPhotoKey', () => {
     expect(keptPhotoKey('blob:http://localhost/3f2b')).toBeUndefined();
     expect(keptPhotoKey('')).toBeUndefined();
   });
+
+  it('reads a web key and a phone file name made from a UUID', () => {
+    expect(keptPhotoKey('photo:0b6c2f4e-8a1d-4c3b-9f7e-2d5a6b8c9e01')).toBe(
+      '0b6c2f4e-8a1d-4c3b-9f7e-2d5a6b8c9e01',
+    );
+    expect(keptPhotoKey('photo:0b6c2f4e-8a1d.jpg')).toBe('0b6c2f4e-8a1d.jpg');
+  });
+
+  it('rejects keys that could reach outside the photo folder', () => {
+    expect(keptPhotoKey('photo:../store.db')).toBeUndefined();
+    expect(keptPhotoKey('photo:sub/3f2b.jpg')).toBeUndefined();
+    expect(keptPhotoKey('photo:/etc/passwd')).toBeUndefined();
+  });
 });
 
 describe('needsKeeping', () => {
@@ -54,5 +67,15 @@ describe('photoToDelete', () => {
     expect(photoToDelete('photo:same.jpg', 'photo:same.jpg')).toBeUndefined();
     expect(photoToDelete('', 'photo:new.jpg')).toBeUndefined();
     expect(photoToDelete('https://example.com/tacos.jpg', '')).toBeUndefined();
+  });
+});
+
+describe('thumbnailKey', () => {
+  it('names a phone thumbnail next to its photo, keeping the extension', () => {
+    expect(thumbnailKey('3f2b.jpg')).toBe('3f2b.thumb.jpg');
+  });
+
+  it('names a web thumbnail after its photo key', () => {
+    expect(thumbnailKey('3f2b')).toBe('3f2b.thumb');
   });
 });

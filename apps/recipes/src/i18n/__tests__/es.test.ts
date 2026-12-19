@@ -19,3 +19,15 @@ describe('Spanish strings', () => {
     expect(text.trim().length).toBeGreaterThan(0);
   });
 });
+
+describe('recipe card label', () => {
+  it('adds the details after what the card opens', () => {
+    expect(es.recipes.cardLabel('Ver receta «Arroz rojo»', 'Mexicana · 35 min')).toBe(
+      'Ver receta «Arroz rojo». Mexicana · 35 min',
+    );
+  });
+
+  it('is only what the card opens when there are no details', () => {
+    expect(es.recipes.cardLabel('Ver receta «Arroz rojo»', '')).toBe('Ver receta «Arroz rojo»');
+  });
+});
