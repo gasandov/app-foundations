@@ -26,6 +26,6 @@ describe('createRecetasStore', () => {
   it('defaults a menu dish to comida', () => {
     const store = createRecetasStore();
     store.setRow('menuItems', 'm1', { menuId: 'w1', recipeId: 'r1' });
-    expect(store.getCell('menuItems', 'm1', 'meal')).toBe('comida');
+    expect(store.getCell('menuItems', 'm1', 'meal')).toBe('lunch');
   });
 });

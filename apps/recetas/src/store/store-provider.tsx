@@ -1,35 +1,63 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { createRecetasStore, type RecetasStore } from './create-store';
-import { createRecetasPersister } from './persister';
+import { createRecetasPersister, hasSavedData } from './persister';
 import { addSampleRecipes } from './sample-recipes';
 
 const StoreContext = createContext<RecetasStore | null>(null);
 
 /**
  * Creates the store, loads saved data from the device, then keeps saving
- * every change. Children render only once the saved data is loaded, so no
+ * every change. Children render only once loading has finished, so no
  * screen ever shows an empty store by mistake.
+ *
+ * If saved data exists but can't be read, the app runs in memory and never
+ * saves, so the unreadable data is not overwritten.
  */
 export function StoreProvider({ children }: Readonly<PropsWithChildren>) {
   const [store] = useState(createRecetasStore);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const persister = createRecetasPersister(store);
     let active = true;
-    persister
-      .startAutoPersisting()
-      .then(() => addSampleRecipes(store))
+    let loading = true;
+    let loadFailed = false;
+    // On a first launch there is nothing to read, and the load reports that
+    // as an error, which is expected.
+    const hadSavedData = hasSavedData();
+    const persister = createRecetasPersister(store, (error) => {
+      if (loading) {
+        loadFailed = true;
+      }
+      if (hadSavedData || !loading) {
+        console.error('Device storage error', error);
+      }
+    });
+
+    async function start() {
+      await persister.load();
+      loading = false;
+      if (!active) {
+        return;
+      }
+      if (loadFailed && hadSavedData) {
+        console.error('Saved data could not be read; changes will not be saved');
+        return;
+      }
+      addSampleRecipes(store);
+      await persister.startAutoSave();
+    }
+
+    start()
       .catch((error: unknown) => {
-        // Keep the app usable in memory if the device storage fails.
-        console.error('Could not load saved data', error);
+        console.error('Could not start device storage', error);
       })
       .finally(() => {
         if (active) {
           setReady(true);
         }
       });
+
     return () => {
       active = false;
       void persister.destroy();

@@ -30,7 +30,7 @@ export const sampleRecipes: RecipeInput[] = [
     steps: [
       'Cuece la pasta en agua con sal hasta que esté al dente.',
       'Pica los jitomates y sofríe el ajo en el aceite de oliva.',
-      'Agrega el jitomate y cocina 10 minutos a fuego medio.',
+      'Agrega los jitomates y cocina 10 minutos a fuego medio.',
       'Mezcla la pasta con la salsa y sirve con albahaca.',
     ],
   },
@@ -52,7 +52,7 @@ export const sampleRecipes: RecipeInput[] = [
       { quantity: null, unit: '', ingredientName: 'sal', note: 'al gusto', scalable: false },
     ],
     steps: [
-      'Licúa el jitomate con la cebolla, el ajo y el caldo.',
+      'Licúa los jitomates con la cebolla, el ajo y el caldo.',
       'Fríe el arroz en el aceite hasta que esté dorado.',
       'Vierte lo licuado, sazona con sal y deja hervir.',
       'Tapa y cocina a fuego bajo 20 minutos, hasta que se seque.',
@@ -74,8 +74,8 @@ export const sampleRecipes: RecipeInput[] = [
       { quantity: 1, unit: 'raja', ingredientName: 'canela', note: '', scalable: true },
     ],
     steps: [
-      'Cuece el arroz en el agua con la canela hasta que se absorba.',
-      'Agrega la leche y el azúcar y cocina a fuego bajo, moviendo seguido.',
+      'Cuece el arroz en el agua con la canela hasta que absorba el agua.',
+      'Agrega la leche y el azúcar y cocina a fuego bajo, moviendo con frecuencia.',
       'Retira del fuego cuando espese y sirve tibio o frío.',
     ],
   },

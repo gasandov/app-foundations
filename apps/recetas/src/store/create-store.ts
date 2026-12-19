@@ -53,7 +53,8 @@ export function createRecetasStore() {
       menuItems: {
         menuId: { type: 'string', default: '' },
         day: { type: 'number', default: 0 },
-        meal: { enum: ['desayuno', 'comida', 'cena'], default: 'comida' },
+        // Shown as desayuno, comida and cena; comida is the default meal.
+        meal: { enum: ['breakfast', 'lunch', 'dinner'], default: 'lunch' },
         course: { type: 'string', default: '' },
         recipeId: { type: 'string', default: '' },
         servings: { type: 'number', default: 4 },

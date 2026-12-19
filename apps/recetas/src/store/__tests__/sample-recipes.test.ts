@@ -1,9 +1,9 @@
 import { sampleRecipes } from '@/i18n/sample-recipes';
 
 import { createRecetasStore } from '../create-store';
-import { deleteRecipe, getRecipe, listRecipeIds } from '../recipes';
+import { addRecipe, deleteRecipe, getRecipe, listRecipeIds } from '../recipes';
 import { addSampleRecipes } from '../sample-recipes';
-import { testDeps } from './helpers';
+import { pastaInput, testDeps } from './helpers';
 
 describe('addSampleRecipes', () => {
   it('adds every sample recipe on first launch', () => {
@@ -23,6 +23,33 @@ describe('addSampleRecipes', () => {
 
     expect(addSampleRecipes(store, sampleRecipes, deps)).toBe(false);
     expect(store.getRowCount('recipes')).toBe(0);
+  });
+
+  it('sets the flag even when there are no sample recipes', () => {
+    const store = createRecetasStore();
+    expect(addSampleRecipes(store, [], testDeps())).toBe(true);
+    expect(store.getRowCount('recipes')).toBe(0);
+    expect(addSampleRecipes(store, sampleRecipes, testDeps())).toBe(false);
+  });
+
+  it('keeps the user recipes that already exist', () => {
+    const store = createRecetasStore();
+    const deps = testDeps();
+    const own = addRecipe(store, pastaInput({ title: 'Mi receta' }), deps);
+    addSampleRecipes(store, sampleRecipes, deps);
+    expect(store.getRowCount('recipes')).toBe(sampleRecipes.length + 1);
+    expect(getRecipe(store, own)?.title).toBe('Mi receta');
+  });
+
+  it('adds nothing and leaves the flag off if one sample recipe is invalid', () => {
+    const store = createRecetasStore();
+    expect(() =>
+      addSampleRecipes(store, [pastaInput(), pastaInput({ title: '' })], testDeps()),
+    ).toThrow();
+    // The transaction must not leave half the samples behind, so a later launch can retry.
+    expect(store.getRowCount('recipes')).toBe(0);
+    expect(store.getRowCount('recipeIngredients')).toBe(0);
+    expect(store.getValue('sampleRecipesAdded')).toBe(false);
   });
 
   it('includes the 500 g pasta for 4 servings example from the spec', () => {
@@ -50,4 +77,14 @@ describe('sampleRecipes', () => {
       }
     },
   );
+});
+
+describe('sample recipe order', () => {
+  it('lists the samples in the order they are written, even within one millisecond', () => {
+    const store = createRecetasStore();
+    let id = 0;
+    addSampleRecipes(store, sampleRecipes, { newId: () => `id-${++id}`, now: () => 5000 });
+    const titles = listRecipeIds(store).map((recipeId) => getRecipe(store, recipeId)?.title);
+    expect(titles).toEqual(sampleRecipes.map((recipe) => recipe.title));
+  });
 });

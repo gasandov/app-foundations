@@ -41,7 +41,11 @@ export type Deps = {
   now: () => number;
 };
 
-const defaultDeps: Deps = { newId, now: Date.now };
+export const defaultDeps: Deps = { newId, now: Date.now };
+
+function isOptionalMinutes(value: number | null | undefined): boolean {
+  return value === undefined || value === null || (Number.isFinite(value) && value >= 0);
+}
 
 function validate(input: RecipeInput): void {
   if (input.title.trim() === '') {
@@ -49,6 +53,21 @@ function validate(input: RecipeInput): void {
   }
   if (!Number.isFinite(input.baseServings) || input.baseServings <= 0) {
     throw new Error('Recipe base servings must be a positive number');
+  }
+  if (!isOptionalMinutes(input.prepMinutes) || !isOptionalMinutes(input.cookMinutes)) {
+    throw new Error('Recipe times must be empty or zero or more minutes');
+  }
+  for (const line of input.ingredients) {
+    if (line.ingredientName.trim() === '') {
+      throw new Error('Ingredient name must not be empty');
+    }
+    if (line.quantity === null) {
+      if (line.scalable) {
+        throw new Error('An ingredient without a quantity cannot scale');
+      }
+    } else if (!Number.isFinite(line.quantity) || line.quantity < 0) {
+      throw new Error('Ingredient quantity must be zero or more');
+    }
   }
 }
 
@@ -77,9 +96,27 @@ function childRowIds(
     .filter((rowId) => store.getCell(tableId, rowId, 'recipeId') === recipeId);
 }
 
+/** Child row ids of a recipe, ordered by position. */
+function orderedChildRowIds(
+  store: RecetasStore,
+  tableId: 'recipeIngredients' | 'recipeSteps',
+  recipeId: string,
+): string[] {
+  return childRowIds(store, tableId, recipeId).sort(
+    (a, b) => store.getCell(tableId, a, 'position') - store.getCell(tableId, b, 'position'),
+  );
+}
+
+/**
+ * Writes the recipe's ingredient lines and steps. Existing rows are reused by
+ * position, so an edit updates rows in place instead of replacing them with
+ * new ids; that keeps lines from being duplicated when two devices' edits are
+ * merged during sync. Rows left over from a longer old list are deleted.
+ */
 function writeChildren(store: RecetasStore, recipeId: string, input: RecipeInput, deps: Deps) {
+  const ingredientRowIds = orderedChildRowIds(store, 'recipeIngredients', recipeId);
   input.ingredients.forEach((line, position) => {
-    store.setRow('recipeIngredients', deps.newId(), {
+    store.setRow('recipeIngredients', ingredientRowIds[position] ?? deps.newId(), {
       recipeId,
       position,
       quantity: line.quantity,
@@ -89,9 +126,17 @@ function writeChildren(store: RecetasStore, recipeId: string, input: RecipeInput
       scalable: line.scalable,
     });
   });
+  for (const rowId of ingredientRowIds.slice(input.ingredients.length)) {
+    store.delRow('recipeIngredients', rowId);
+  }
+
+  const stepRowIds = orderedChildRowIds(store, 'recipeSteps', recipeId);
   input.steps.forEach((text, position) => {
-    store.setRow('recipeSteps', deps.newId(), { recipeId, position, text });
+    store.setRow('recipeSteps', stepRowIds[position] ?? deps.newId(), { recipeId, position, text });
   });
+  for (const rowId of stepRowIds.slice(input.steps.length)) {
+    store.delRow('recipeSteps', rowId);
+  }
 }
 
 function deleteChildren(store: RecetasStore, recipeId: string) {
@@ -156,7 +201,6 @@ export function updateRecipe(
   validate(input);
   store.transaction(() => {
     store.setPartialRow('recipes', id, { ...recipeCells(input), updatedAt: deps.now() });
-    deleteChildren(store, id);
     writeChildren(store, id, input, deps);
   });
   return true;
