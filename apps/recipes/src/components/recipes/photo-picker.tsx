@@ -18,19 +18,18 @@ import { es } from '@/i18n/es';
 type PhotoPickerProps = Readonly<{
   /** The photo to show, or '' for none. */
   uri: string;
-  /** An error from outside the picker, such as a failed save. */
-  error?: string;
   onChange: (uri: string) => void;
 }>;
 
-const PICKER_OPTIONS: ImagePickerOptions = { mediaTypes: 'images', quality: 0.8 };
+// Full quality: the photo is compressed once, when it is kept (see keepPhoto).
+const PICKER_OPTIONS: ImagePickerOptions = { mediaTypes: 'images', quality: 1 };
 
 // On web the file chooser already offers the camera on phones, and desktops
-// have none, so a separate "Tomar foto" button would do the same thing.
+// have none, so a separate take-photo button would do the same thing.
 const CAN_TAKE_PHOTO = Platform.OS !== 'web';
 
 /** The recipe form's photo: preview, take or choose a photo, or remove it. */
-export function PhotoPicker({ uri, error, onChange }: PhotoPickerProps) {
+export function PhotoPicker({ uri, onChange }: PhotoPickerProps) {
   const [pickerError, setPickerError] = useState<string | undefined>();
   const form = es.recipeForm;
 
@@ -48,11 +47,16 @@ export function PhotoPicker({ uri, error, onChange }: PhotoPickerProps) {
   }
 
   async function takePhoto() {
-    const permission = await requestCameraPermissionsAsync();
-    if (permission.granted) {
-      await pick(launchCameraAsync);
-    } else {
-      setPickerError(form.cameraDenied);
+    setPickerError(undefined);
+    try {
+      const permission = await requestCameraPermissionsAsync();
+      if (permission.granted) {
+        await pick(launchCameraAsync);
+      } else {
+        setPickerError(form.cameraDenied);
+      }
+    } catch {
+      setPickerError(form.photoFailed);
     }
   }
 
@@ -90,7 +94,7 @@ export function PhotoPicker({ uri, error, onChange }: PhotoPickerProps) {
           </Button>
         ) : null}
       </HStack>
-      <FieldError message={pickerError ?? error} />
+      <FieldError message={pickerError} />
     </VStack>
   );
 }

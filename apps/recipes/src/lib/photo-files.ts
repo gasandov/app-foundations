@@ -17,18 +17,33 @@ export function fitWithin(
   };
 }
 
-/** Whether a photo URI points inside the app's own photo folder. */
-export function isInFolder(uri: string, folderUri: string): boolean {
-  const folder = folderUri.endsWith('/') ? folderUri : `${folderUri}/`;
-  return uri.startsWith(folder) && uri.length > folder.length;
+/**
+ * Prefix of a photo kept on this device. The rest is its key: a file name in
+ * the app's photo folder on phones, an IndexedDB key on web. Only the key is
+ * saved, because the full path to the app's folder can change (iOS moves it
+ * on app updates and restores).
+ */
+export const KEPT_PHOTO_PREFIX = 'photo:';
+
+/** The key of a kept photo, or undefined if the URI isn't one. */
+export function keptPhotoKey(uri: string): string | undefined {
+  return uri.startsWith(KEPT_PHOTO_PREFIX) && uri.length > KEPT_PHOTO_PREFIX.length
+    ? uri.slice(KEPT_PHOTO_PREFIX.length)
+    : undefined;
 }
 
-/** Prefix of a web photo's URI; the rest is its key in the browser's photo database. */
-export const WEB_PHOTO_PREFIX = 'idb:';
+/**
+ * Whether a photo still has to be kept before saving. Kept photos, no photo,
+ * and links to the web (such as an imported photo) are saved as they are.
+ */
+export function needsKeeping(uri: string): boolean {
+  return uri !== '' && keptPhotoKey(uri) === undefined && !/^https?:\/\//i.test(uri);
+}
 
-/** The database key of a web photo URI, or undefined if the URI isn't one. */
-export function webPhotoKey(uri: string): string | undefined {
-  return uri.startsWith(WEB_PHOTO_PREFIX) && uri.length > WEB_PHOTO_PREFIX.length
-    ? uri.slice(WEB_PHOTO_PREFIX.length)
-    : undefined;
+/**
+ * The kept photo to delete after a recipe is saved with `next` in place of
+ * `previous`, or undefined when nothing must go.
+ */
+export function photoToDelete(previous: string, next: string): string | undefined {
+  return previous !== next && keptPhotoKey(previous) !== undefined ? previous : undefined;
 }

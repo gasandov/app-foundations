@@ -1,7 +1,13 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-import { fitWithin, isInFolder, PHOTO_MAX_SIDE } from './photo-files';
+import {
+  fitWithin,
+  KEPT_PHOTO_PREFIX,
+  keptPhotoKey,
+  needsKeeping,
+  PHOTO_MAX_SIDE,
+} from './photo-files';
 import { newId } from './uuid';
 
 const JPEG_QUALITY = 0.8;
@@ -10,8 +16,14 @@ function photoFolder(): Directory {
   return new Directory(Paths.document, 'photos');
 }
 
+/** The file of a kept photo, or undefined if the URI isn't one. */
+export function keptPhotoFile(uri: string): File | undefined {
+  const key = keptPhotoKey(uri);
+  return key === undefined ? undefined : new File(photoFolder(), key);
+}
+
 /** Shrinks a photo to PHOTO_MAX_SIDE and saves it as a JPEG in the cache. */
-async function shrink(uri: string): Promise<string> {
+async function shrink(uri: string): Promise<File> {
   const original = await ImageManipulator.manipulate(uri).renderAsync();
   try {
     const resized = await ImageManipulator.manipulate(original)
@@ -19,7 +31,7 @@ async function shrink(uri: string): Promise<string> {
       .renderAsync();
     try {
       const saved = await resized.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
-      return saved.uri;
+      return new File(saved.uri);
     } finally {
       resized.release();
     }
@@ -31,35 +43,32 @@ async function shrink(uri: string): Promise<string> {
 /**
  * Keeps a picked photo for good. The picker hands back a full-size file in
  * the cache, which the system may clear, so the photo is shrunk to a JPEG and
- * moved into the app's documents folder. Returns the URI to save with the
- * recipe; a photo already kept, or no photo, comes back unchanged.
+ * moved into the app's photo folder. Returns the URI to save with the recipe
+ * ("photo:<file name>"); see `needsKeeping` for URIs that come back unchanged.
  */
 export async function keepPhoto(uri: string): Promise<string> {
-  const folder = photoFolder();
-  if (uri === '' || isInFolder(uri, folder.uri)) {
+  if (!needsKeeping(uri)) {
     return uri;
   }
-  const shrunk = new File(await shrink(uri));
+  const shrunk = await shrink(uri);
+  const folder = photoFolder();
   folder.create({ intermediates: true, idempotent: true });
-  const kept = new File(folder, `${newId()}.jpg`);
-  await shrunk.move(kept);
-  return kept.uri;
+  const name = `${newId()}.jpg`;
+  await shrunk.move(new File(folder, name));
+  return `${KEPT_PHOTO_PREFIX}${name}`;
 }
 
-/**
- * Deletes a photo the app kept, once no recipe uses it. URIs outside the
- * app's photo folder are left alone, and a failure only leaves a stray file.
- */
+/** Deletes a kept photo, once no recipe uses it. A failure only leaves a stray file. */
 export function removePhoto(uri: string): void {
-  if (!isInFolder(uri, photoFolder().uri)) {
-    return;
-  }
   try {
-    const file = new File(uri);
-    if (file.exists) {
+    const file = keptPhotoFile(uri);
+    if (file?.exists === true) {
       file.delete();
     }
   } catch {
     // Nothing to undo: the recipe no longer points at the file.
   }
 }
+
+/** Picked photos are cache files the system clears, so there is nothing to free. */
+export function releasePickedPhoto(_uri: string): void {}

@@ -83,8 +83,9 @@ export const es = {
     changePhoto: 'Cambiar foto',
     removePhoto: 'Quitar foto',
     cameraDenied:
-      'Para tomar fotos, permite el acceso a la cámara en la configuración de tu teléfono.',
-    photoFailed: 'No se pudo abrir la foto. Intenta de nuevo.',
+      'Para tomar fotos, permite el acceso a la cámara en la configuración de tu dispositivo.',
+    photoFailed: 'No se pudo cargar la foto. Intenta de nuevo.',
+    saving: 'Guardando…',
     photoSaveFailed: 'No se pudo guardar la foto. Intenta de nuevo o quítala.',
     fixErrors: 'Revisa los campos marcados.',
     errors: {

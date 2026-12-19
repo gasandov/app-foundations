@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { getPhoto } from '@/lib/photo-db.web';
-import { webPhotoKey } from '@/lib/photo-files';
+import { keptPhotoKey } from '@/lib/photo-files';
 
 /**
  * The URI an <Image> can show for a recipe photo. A saved web photo lives in
@@ -10,7 +10,7 @@ import { webPhotoKey } from '@/lib/photo-files';
  * already a blob URL. Returns '' while the photo loads or if it is missing.
  */
 export function usePhotoSource(uri: string): string {
-  const key = webPhotoKey(uri);
+  const key = keptPhotoKey(uri);
   const [loaded, setLoaded] = useState<Readonly<{ key: string; url: string }>>();
 
   useEffect(() => {

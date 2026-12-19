@@ -39,10 +39,14 @@ approved adding `expo-image-manipulator`.
   most 1600 px (`PHOTO_MAX_SIDE`).
 - **Phone:** `expo-image-manipulator` shrinks the photo, and `expo-file-system`
   (already part of Expo, now a direct dependency) moves it to
-  `documents/photos/<uuid>.jpg`. The recipe's `photoUri` is that file URI.
+  `documents/photos/<uuid>.jpg`. The recipe's `photoUri` is `photo:<uuid>.jpg`,
+  not the full path, because iOS can move the app's folder on updates and
+  restores.
 - **Web:** a canvas shrinks the photo, and it is saved in IndexedDB (database
-  `recipes-photos`). The recipe's `photoUri` is `idb:<uuid>`, which
-  `usePhotoSource` turns into a blob URL for display.
+  `recipes-photos`). The recipe's `photoUri` is `photo:<uuid>`.
+- `usePhotoSource` turns a `photo:` URI into something an image can show: the
+  file's current path on phones, a blob URL on web. Web links (`https://…`)
+  are saved and shown as they are.
 - A photo is kept only when the recipe is saved, so a cancelled form leaves no
   file behind. Replacing or removing a photo, or deleting the recipe, deletes
   the old file.
@@ -54,4 +58,4 @@ approved adding `expo-image-manipulator`.
   2026-12-19), built in its own PR. That PR may add a small thumbnail per
   photo if 1600 px photos make scrolling slow.
 - Sync (0009) must upload photos to R2 and rewrite `photoUri` on other devices.
-  `idb:` and file URIs are local to one device, so they never sync as they are.
+  `photo:` URIs are local to one device, so they never sync as they are.

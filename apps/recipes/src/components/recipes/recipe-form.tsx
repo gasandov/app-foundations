@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { FieldError, FormField } from '@/components/recipes/form-field';
@@ -10,7 +10,7 @@ import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
 import { removeAt, replaceAt } from '@/lib/list-edit';
-import { keepPhoto } from '@/lib/photo-storage';
+import { keepPhoto, releasePickedPhoto, removePhoto } from '@/lib/photo-storage';
 import {
   emptyIngredient,
   parseDraft,
@@ -62,29 +62,61 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
   }
 
   // Set while the photo is kept and after the recipe is handed over, so a
-  // double tap on Guardar can't save it twice.
-  const saving = useRef(false);
+  // double tap on Guardar can't save it twice. The state disables the buttons.
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  // Cleared when the form closes (Cancelar, back), so a slow photo save can't
+  // save the recipe after the user has left.
+  const open = useRef(true);
+  const pickedPhoto = useRef(draft.photoUri);
+  useEffect(() => {
+    pickedPhoto.current = draft.photoUri;
+  }, [draft.photoUri]);
+  useEffect(
+    () => () => {
+      open.current = false;
+      releasePickedPhoto(pickedPhoto.current);
+    },
+    [],
+  );
 
   async function save() {
-    if (saving.current) {
+    if (savingRef.current) {
       return;
     }
     setTriedToSave(true);
-    if (result.ok) {
-      saving.current = true;
-      setPhotoError(undefined);
-      try {
-        // A photo just picked is only in a temporary place until it is kept.
-        const photoUri = await keepPhoto(result.input.photoUri ?? '');
-        onSave({ ...result.input, photoUri });
-      } catch {
-        saving.current = false;
+    if (!result.ok) {
+      if (Object.keys(result.errors.fields).length > 0) {
+        // Recipe field errors sit at the top of the form, out of view from the Save button.
+        scrollView.current?.scrollTo({ y: 0, animated: true });
+      }
+      return;
+    }
+    savingRef.current = true;
+    setSaving(true);
+    setPhotoError(undefined);
+    let photoUri: string;
+    try {
+      // A photo just picked is only in a temporary place until it is kept.
+      photoUri = await keepPhoto(result.input.photoUri ?? '');
+    } catch {
+      if (open.current) {
+        savingRef.current = false;
+        setSaving(false);
         setPhotoError(form.photoSaveFailed);
       }
-    } else if (Object.keys(result.errors.fields).length > 0) {
-      // Recipe field errors sit at the top of the form, out of view from the Save button.
-      scrollView.current?.scrollTo({ y: 0, animated: true });
+      return;
     }
+    if (open.current) {
+      onSave({ ...result.input, photoUri });
+    } else if (photoUri !== result.input.photoUri) {
+      removePhoto(photoUri); // Kept for a recipe that was never saved.
+    }
+  }
+
+  function cancel() {
+    open.current = false;
+    onCancel();
   }
 
   return (
@@ -161,8 +193,8 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
 
       <PhotoPicker
         uri={draft.photoUri}
-        error={photoError}
         onChange={(photoUri) => {
+          releasePickedPhoto(draft.photoUri);
           setPhotoError(undefined);
           update({ photoUri });
         }}
@@ -239,11 +271,11 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
       <VStack space="sm">
         <FieldError message={showErrors ? form.fixErrors : photoError} />
         <HStack space="md" className="justify-end">
-          <Button variant="outline" className="min-h-11" onPress={onCancel}>
+          <Button variant="outline" className="min-h-11" isDisabled={saving} onPress={cancel}>
             <ButtonText>{form.cancel}</ButtonText>
           </Button>
-          <Button className="min-h-11" onPress={() => void save()}>
-            <ButtonText>{form.save}</ButtonText>
+          <Button className="min-h-11" isDisabled={saving} onPress={() => void save()}>
+            <ButtonText>{saving ? form.saving : form.save}</ButtonText>
           </Button>
         </HStack>
       </VStack>

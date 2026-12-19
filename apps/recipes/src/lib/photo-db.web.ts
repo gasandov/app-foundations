@@ -12,7 +12,18 @@ function openDb(): Promise<IDBDatabase> {
   opening ??= new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // If the browser closes the connection, open a new one next time.
+      db.onclose = () => {
+        opening = undefined;
+      };
+      db.onversionchange = () => {
+        db.close();
+        opening = undefined;
+      };
+      resolve(db);
+    };
     request.onerror = () => {
       opening = undefined;
       reject(request.error ?? new Error('The photo database could not be opened.'));
@@ -21,15 +32,23 @@ function openDb(): Promise<IDBDatabase> {
   return opening;
 }
 
+/**
+ * Runs one request and resolves once its transaction is complete, so a write
+ * that fails late (a full disk, an abort) is reported as a failure.
+ */
 async function run<T>(
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const request = action(db.transaction(STORE, mode).objectStore(STORE));
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('The photo database failed.'));
+    const transaction = db.transaction(STORE, mode);
+    const request = action(transaction.objectStore(STORE));
+    const fail = () =>
+      reject(transaction.error ?? request.error ?? new Error('The photo database failed.'));
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onabort = fail;
+    transaction.onerror = fail;
   });
 }
 

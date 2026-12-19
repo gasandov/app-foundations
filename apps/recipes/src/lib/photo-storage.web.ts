@@ -1,5 +1,11 @@
 import { deletePhoto, putPhoto } from './photo-db.web';
-import { fitWithin, PHOTO_MAX_SIDE, WEB_PHOTO_PREFIX, webPhotoKey } from './photo-files';
+import {
+  fitWithin,
+  KEPT_PHOTO_PREFIX,
+  keptPhotoKey,
+  needsKeeping,
+  PHOTO_MAX_SIDE,
+} from './photo-files';
 import { newId } from './uuid';
 
 const JPEG_QUALITY = 0.8;
@@ -36,23 +42,30 @@ function shrink(image: HTMLImageElement): Promise<Blob> {
 /**
  * Keeps a picked photo for good. On web the picker hands back a blob URL that
  * dies with the page, so the photo is shrunk to a JPEG and saved in the
- * browser's photo database. Returns the URI to save with the recipe; a photo
- * already kept, or no photo, comes back unchanged.
+ * browser's photo database. Returns the URI to save with the recipe
+ * ("photo:<key>"); see `needsKeeping` for URIs that come back unchanged.
  */
 export async function keepPhoto(uri: string): Promise<string> {
-  if (uri === '' || webPhotoKey(uri) !== undefined) {
+  if (!needsKeeping(uri)) {
     return uri;
   }
   const photo = await shrink(await loadImage(uri));
   const key = newId();
   await putPhoto(key, photo);
-  return `${WEB_PHOTO_PREFIX}${key}`;
+  return `${KEPT_PHOTO_PREFIX}${key}`;
 }
 
 /** Deletes a kept photo, once no recipe uses it. A failure only leaves a stray photo. */
 export function removePhoto(uri: string): void {
-  const key = webPhotoKey(uri);
+  const key = keptPhotoKey(uri);
   if (key !== undefined) {
     deletePhoto(key).catch(() => undefined);
+  }
+}
+
+/** Frees a photo just picked (a blob URL) once the form no longer shows it. */
+export function releasePickedPhoto(uri: string): void {
+  if (uri.startsWith('blob:')) {
+    URL.revokeObjectURL(uri);
   }
 }

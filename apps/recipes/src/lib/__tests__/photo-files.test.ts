@@ -1,47 +1,58 @@
-import { fitWithin, isInFolder, webPhotoKey } from '../photo-files';
+import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete } from '../photo-files';
 
 describe('fitWithin', () => {
   it('shrinks a landscape photo to the longest side', () => {
-    expect(fitWithin(4032, 3024, 1200)).toEqual({ width: 1200, height: 900 });
+    expect(fitWithin(4032, 3024, 1600)).toEqual({ width: 1600, height: 1200 });
   });
 
   it('shrinks a portrait photo to the longest side', () => {
-    expect(fitWithin(3024, 4032, 1200)).toEqual({ width: 900, height: 1200 });
+    expect(fitWithin(3024, 4032, 1600)).toEqual({ width: 1200, height: 1600 });
   });
 
   it('keeps a photo that already fits', () => {
-    expect(fitWithin(800, 600, 1200)).toEqual({ width: 800, height: 600 });
+    expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
   });
 
   it('never returns a side of zero', () => {
-    expect(fitWithin(10000, 1, 1200)).toEqual({ width: 1200, height: 1 });
+    expect(fitWithin(10000, 1, 1600)).toEqual({ width: 1600, height: 1 });
   });
 });
 
-describe('isInFolder', () => {
-  const folder = 'file:///data/user/0/app/files/photos/';
-
-  it('accepts a file inside the folder', () => {
-    expect(isInFolder(`${folder}abc.jpg`, folder)).toBe(true);
-    expect(isInFolder(`${folder}abc.jpg`, folder.slice(0, -1))).toBe(true);
-  });
-
-  it('rejects the folder itself, a sibling folder and other URIs', () => {
-    expect(isInFolder(folder, folder)).toBe(false);
-    expect(isInFolder('file:///data/user/0/app/files/photos-old/abc.jpg', folder)).toBe(false);
-    expect(isInFolder('file:///cache/ImagePicker/abc.jpg', folder)).toBe(false);
-    expect(isInFolder('', folder)).toBe(false);
-  });
-});
-
-describe('webPhotoKey', () => {
-  it('reads the key of a web photo URI', () => {
-    expect(webPhotoKey('idb:3f2b')).toBe('3f2b');
+describe('keptPhotoKey', () => {
+  it('reads the key of a kept photo', () => {
+    expect(keptPhotoKey('photo:3f2b.jpg')).toBe('3f2b.jpg');
   });
 
   it('rejects other URIs and an empty key', () => {
-    expect(webPhotoKey('idb:')).toBeUndefined();
-    expect(webPhotoKey('blob:http://localhost/3f2b')).toBeUndefined();
-    expect(webPhotoKey('')).toBeUndefined();
+    expect(keptPhotoKey('photo:')).toBeUndefined();
+    expect(keptPhotoKey('file:///cache/ImagePicker/3f2b.jpg')).toBeUndefined();
+    expect(keptPhotoKey('blob:http://localhost/3f2b')).toBeUndefined();
+    expect(keptPhotoKey('')).toBeUndefined();
+  });
+});
+
+describe('needsKeeping', () => {
+  it('keeps photos just picked', () => {
+    expect(needsKeeping('file:///cache/ImagePicker/3f2b.jpg')).toBe(true);
+    expect(needsKeeping('blob:http://localhost/3f2b')).toBe(true);
+  });
+
+  it('leaves kept photos, no photo and web links as they are', () => {
+    expect(needsKeeping('photo:3f2b.jpg')).toBe(false);
+    expect(needsKeeping('')).toBe(false);
+    expect(needsKeeping('https://example.com/tacos.jpg')).toBe(false);
+  });
+});
+
+describe('photoToDelete', () => {
+  it('deletes a kept photo that was replaced or removed', () => {
+    expect(photoToDelete('photo:old.jpg', 'photo:new.jpg')).toBe('photo:old.jpg');
+    expect(photoToDelete('photo:old.jpg', '')).toBe('photo:old.jpg');
+  });
+
+  it('deletes nothing when the photo stays or was never kept', () => {
+    expect(photoToDelete('photo:same.jpg', 'photo:same.jpg')).toBeUndefined();
+    expect(photoToDelete('', 'photo:new.jpg')).toBeUndefined();
+    expect(photoToDelete('https://example.com/tacos.jpg', '')).toBeUndefined();
   });
 });
