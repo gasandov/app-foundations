@@ -1,31 +1,39 @@
 import { useEffect, useState } from 'react';
 
 import { getPhoto } from '@/lib/photo-db.web';
-import { keptPhotoKey } from '@/lib/photo-files';
+import { keptPhotoKey, type PhotoSize, thumbnailKey } from '@/lib/photo-files';
+
+/** The thumbnail when asked for and saved, else the photo itself. */
+async function readPhoto(key: string, size: PhotoSize): Promise<Blob | undefined> {
+  const thumbnail = size === 'thumbnail' ? await getPhoto(thumbnailKey(key)) : undefined;
+  return thumbnail ?? getPhoto(key);
+}
 
 /**
  * The URI an <Image> can show for a recipe photo. A saved web photo lives in
  * the browser's photo database, so it is read into a temporary blob URL,
  * freed when the photo changes or the screen closes. A photo just picked is
  * already a blob URL. Returns '' while the photo loads or if it is missing.
+ * With 'thumbnail', the photo's small copy is used when it has one.
  */
-export function usePhotoSource(uri: string): string {
+export function usePhotoSource(uri: string, size: PhotoSize = 'full'): string {
   const key = keptPhotoKey(uri);
-  const [loaded, setLoaded] = useState<Readonly<{ key: string; url: string }>>();
+  const wanted = key === undefined ? undefined : `${size}:${key}`;
+  const [loaded, setLoaded] = useState<Readonly<{ wanted: string; url: string }>>();
 
   useEffect(() => {
-    if (key === undefined) {
+    if (key === undefined || wanted === undefined) {
       return undefined;
     }
     let url: string | undefined;
     let cancelled = false;
-    getPhoto(key)
+    readPhoto(key, size)
       .then((photo) => {
         if (cancelled || photo === undefined) {
           return;
         }
         url = URL.createObjectURL(photo);
-        setLoaded({ key, url });
+        setLoaded({ wanted, url });
       })
       .catch(() => undefined);
     return () => {
@@ -34,10 +42,10 @@ export function usePhotoSource(uri: string): string {
         URL.revokeObjectURL(url);
       }
     };
-  }, [key]);
+  }, [key, size, wanted]);
 
-  if (key === undefined) {
+  if (wanted === undefined) {
     return uri;
   }
-  return loaded?.key === key ? loaded.url : '';
+  return loaded?.wanted === wanted ? loaded.url : '';
 }

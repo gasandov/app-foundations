@@ -1,10 +1,10 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecipeFiltersPanel } from '@/components/recipes/recipe-filters-panel';
-import { RecipeListItem } from '@/components/recipes/recipe-list-item';
+import { RecipeCard } from '@/components/recipes/recipe-card';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
@@ -23,6 +23,7 @@ import {
   type RecipeFilters,
   withAvailableChoices,
 } from '@/lib/recipe-filters';
+import { GRID_MAX_WIDTH, gridColumns } from '@/lib/recipe-grid';
 import { searchRecipes } from '@/lib/recipe-search';
 import { useTable } from '@/store/hooks';
 import { filterableRecipesFromTables } from '@/store/recipes';
@@ -50,6 +51,8 @@ export default function RecipesScreen() {
   const [query, setQuery] = useState('');
   const [chosenFilters, setFilters] = useState<RecipeFilters>(NO_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const { width } = useWindowDimensions();
+  const columns = gridColumns(Math.min(width, GRID_MAX_WIDTH));
 
   const all = useMemo(
     () => filterableRecipesFromTables({ recipes, recipeIngredients, favorites }),
@@ -77,7 +80,7 @@ export default function RecipesScreen() {
 
   // The header scrolls with the list, so an open filter panel never squeezes the results.
   const header = (
-    <VStack space="md" className="px-6 pb-2 pt-6">
+    <VStack space="md" className="px-1.5 pb-2 pt-6">
       <HStack space="md" className="items-center justify-between">
         <Heading size="2xl">{es.recipes.title}</Heading>
         <Link href="/recipes/new" asChild>
@@ -148,19 +151,29 @@ export default function RecipesScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <FlatList
+        // A FlatList can't change its column count in place, so a new count remounts it.
+        key={`grid-${columns}`}
         data={results}
+        numColumns={columns}
         keyExtractor={(recipe) => recipe.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
+        // On wide web windows the grid stops growing and sits in the middle.
+        contentContainerClassName="w-full self-center px-4 pb-6"
+        contentContainerStyle={{ maxWidth: GRID_MAX_WIDTH }}
         renderItem={({ item }) => {
           const row = recipes[item.id];
           return (
-            <RecipeListItem
-              id={item.id}
-              title={item.title}
-              details={row === undefined ? '' : recipeDetails(row)}
-              favorite={item.favorite}
-            />
+            // A fixed share of the row, not flex-1, so a lone last card keeps its size.
+            <View style={{ width: `${100 / columns}%` }}>
+              <RecipeCard
+                id={item.id}
+                title={item.title}
+                details={row === undefined ? '' : recipeDetails(row)}
+                photoUri={row?.photoUri ?? ''}
+                favorite={item.favorite}
+              />
+            </View>
           );
         }}
       />

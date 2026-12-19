@@ -1,4 +1,4 @@
-import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete } from '../photo-files';
+import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete, thumbnailKey } from '../photo-files';
 
 describe('fitWithin', () => {
   it('shrinks a landscape photo to the longest side', () => {
@@ -54,5 +54,15 @@ describe('photoToDelete', () => {
     expect(photoToDelete('photo:same.jpg', 'photo:same.jpg')).toBeUndefined();
     expect(photoToDelete('', 'photo:new.jpg')).toBeUndefined();
     expect(photoToDelete('https://example.com/tacos.jpg', '')).toBeUndefined();
+  });
+});
+
+describe('thumbnailKey', () => {
+  it('names a phone thumbnail next to its photo, keeping the extension', () => {
+    expect(thumbnailKey('3f2b.jpg')).toBe('3f2b.thumb.jpg');
+  });
+
+  it('names a web thumbnail after its photo key', () => {
+    expect(thumbnailKey('3f2b')).toBe('3f2b.thumb');
   });
 });

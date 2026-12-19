@@ -24,7 +24,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 
 | Screen | Main actions |
 |---|---|
-| **Recetas** | Two-column photo grid (name below each photo), search, filters (Cocina, Ingrediente, Tiempo, Favoritas), add button |
+| **Recetas** | Photo grid (name below each photo; two columns on phones, three or four on wide screens), search, filters (Cocina, Ingrediente, Tiempo, Favoritas), add button |
 | **Detalle de receta** | Ingredients scaled to chosen servings (selector "Porciones"), steps, favorite, edit, delete, add to menu |
 | **Nueva receta / Editar receta** | Title, cuisine, course, base servings, ingredients (quantity, unit, name, note), steps, photo, source link |
 | **Favoritas** | Favorite recipes: a «Favoritas» filter chip on Recetas, combinable with the other filters (owner, 2026-12-19) |
@@ -37,7 +37,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 ## Data
 **Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives on the device in a TinyBase store (expo-sqlite on phones, browser storage on web, [0009](../decisions/0009-tinybase-sync.md)) and the app works fully without an account. Every record has a client-generated UUID. On first sign-in, local data is merged into the user's sync room on Cloudflare Durable Objects.
 
-- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (one per recipe; local file on device, IndexedDB on web, at most 1600 px; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
+- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (one per recipe; local file on device, IndexedDB on web, at most 1600 px, plus a 600 px thumbnail for the grid; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
 - **ingredient**: canonical name, store section; used to merge the grocery list and power the ingredient filter.
 - **favorite**: user_id, recipe_id.

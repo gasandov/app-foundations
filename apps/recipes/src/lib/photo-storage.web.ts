@@ -5,6 +5,8 @@ import {
   keptPhotoKey,
   needsKeeping,
   PHOTO_MAX_SIDE,
+  THUMBNAIL_MAX_SIDE,
+  thumbnailKey,
 } from './photo-files';
 import { newId } from './uuid';
 
@@ -19,8 +21,8 @@ function loadImage(uri: string): Promise<HTMLImageElement> {
   });
 }
 
-function shrink(image: HTMLImageElement): Promise<Blob> {
-  const size = fitWithin(image.naturalWidth, image.naturalHeight, PHOTO_MAX_SIDE);
+function shrink(image: HTMLImageElement, maxSide: number): Promise<Blob> {
+  const size = fitWithin(image.naturalWidth, image.naturalHeight, maxSide);
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
@@ -49,17 +51,22 @@ export async function keepPhoto(uri: string): Promise<string> {
   if (!needsKeeping(uri)) {
     return uri;
   }
-  const photo = await shrink(await loadImage(uri));
+  const image = await loadImage(uri);
+  const photo = await shrink(image, PHOTO_MAX_SIDE);
+  const thumbnail = await shrink(image, THUMBNAIL_MAX_SIDE);
   const key = newId();
+  // The thumbnail goes first: a photo is only kept once both are in place.
+  await putPhoto(thumbnailKey(key), thumbnail);
   await putPhoto(key, photo);
   return `${KEPT_PHOTO_PREFIX}${key}`;
 }
 
-/** Deletes a kept photo, once no recipe uses it. A failure only leaves a stray photo. */
+/** Deletes a kept photo and its thumbnail, once no recipe uses them. A failure only leaves strays. */
 export function removePhoto(uri: string): void {
   const key = keptPhotoKey(uri);
   if (key !== undefined) {
     deletePhoto(key).catch(() => undefined);
+    deletePhoto(thumbnailKey(key)).catch(() => undefined);
   }
 }
 

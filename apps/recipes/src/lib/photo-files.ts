@@ -2,6 +2,16 @@
 export const PHOTO_MAX_SIDE = 1600;
 
 /**
+ * Longest side, in pixels, of a kept photo's thumbnail, shown in the recipe
+ * grid: sharp in a half-screen card on a 3x phone, and about a tenth of the
+ * full photo's weight, so the grid scrolls smoothly.
+ */
+export const THUMBNAIL_MAX_SIDE = 600;
+
+/** Which copy of a kept photo to show: 'thumbnail' for small cards such as the recipe grid. */
+export type PhotoSize = 'full' | 'thumbnail';
+
+/**
  * The size to draw a photo at so its longest side is at most `maxSide`,
  * keeping its proportions. Photos that already fit keep their size.
  */
@@ -30,6 +40,14 @@ export function keptPhotoKey(uri: string): string | undefined {
   return uri.startsWith(KEPT_PHOTO_PREFIX) && uri.length > KEPT_PHOTO_PREFIX.length
     ? uri.slice(KEPT_PHOTO_PREFIX.length)
     : undefined;
+}
+
+/**
+ * The key of a kept photo's thumbnail, stored next to the photo:
+ * "3f2b.jpg" -> "3f2b.thumb.jpg" (phone file), "3f2b" -> "3f2b.thumb" (web).
+ */
+export function thumbnailKey(key: string): string {
+  return key.endsWith('.jpg') ? `${key.slice(0, -'.jpg'.length)}.thumb.jpg` : `${key}.thumb`;
 }
 
 /**
