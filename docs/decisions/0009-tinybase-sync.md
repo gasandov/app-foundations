@@ -5,7 +5,7 @@
 - **Decided by:** owner
 
 ## Context
-Recetas is local-first (0008): data lives on the device (iOS, Android, web) and syncs across devices only after optional sign-in.
+The Recipes app is local-first (0008): data lives on the device (iOS, Android, web) and syncs across devices only after optional sign-in.
 
 ## Options considered
 1. **TinyBase + Durable Objects** — open-source reactive store; persists with expo-sqlite on phones and browser storage on web; built-in CRDT sync (MergeableStore) through a Cloudflare Durable Object per signed-in user. Durable Objects (SQLite backend) are on the Workers Free plan: 100k requests/day, 5 GB.

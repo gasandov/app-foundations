@@ -1,5 +1,5 @@
 /**
- * All user-facing text for the Recetas app (Mexican Spanish).
+ * All user-facing text for the Recipes app (Mexican Spanish).
  * Components must read strings from here; never hard-code UI text.
  */
 export const es = {
