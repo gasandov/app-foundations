@@ -11,6 +11,8 @@ Report, ordered by severity, with file:line for each:
 3. Rule breaks from the root `CLAUDE.md`: non-English code/comments, hard-coded user-facing text, a new paid service or library that has no decision record in `docs/decisions/`.
 4. Missing tests for new logic.
 5. Type assertions (`as T`, non-null `!`) that a narrowing, type guard or better type could replace.
-6. PR size: say so if the diff touches more than 40 files.
+6. Duplicate imports of one module, component props not typed read-only (`Readonly<Props>`), `{ x: x }` instead of `{ x }`, and copy-pasted branches (identical `switch` cases or JSX blocks).
+7. Generated or copied code (e.g. gluestack components) that skips these rules.
+8. PR size: say so if the diff touches more than 40 files.
 
 Do not edit files. Keep each finding to one or two sentences with a suggested fix. If there is nothing worth reporting, say so.

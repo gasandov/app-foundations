@@ -3,7 +3,7 @@ import React from 'react';
 import { centerStyle } from './styles';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
-type ICenterProps = ViewProps & VariantProps<typeof centerStyle>;
+type ICenterProps = Readonly<ViewProps & VariantProps<typeof centerStyle>>;
 
 const Center = React.forwardRef<React.ComponentRef<typeof View>, ICenterProps>(function Center(
   { className, ...props },
