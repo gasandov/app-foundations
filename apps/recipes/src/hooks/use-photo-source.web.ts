@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { getPhoto } from '@/lib/photo-db.web';
 import { keptPhotoKey, type PhotoSize, thumbnailKey } from '@/lib/photo-files';
 
-/** The thumbnail when asked for and saved, else the photo itself. */
+/** The thumbnail when asked for and readable, else the photo itself. */
 async function readPhoto(key: string, size: PhotoSize): Promise<Blob | undefined> {
-  const thumbnail = size === 'thumbnail' ? await getPhoto(thumbnailKey(key)) : undefined;
+  const thumbnail =
+    size === 'thumbnail' ? await getPhoto(thumbnailKey(key)).catch(() => undefined) : undefined;
   return thumbnail ?? getPhoto(key);
 }
 

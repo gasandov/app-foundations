@@ -39,7 +39,7 @@ function PhotoPlaceholder({ id }: Readonly<{ id: string }>) {
 }
 
 /**
- * One card in the Recetas grid: the recipe's photo (or a placeholder), its
+ * One card in the recipes grid: the recipe's photo (or a placeholder), its
  * title and details; opens the recipe's detail screen.
  */
 export function RecipeCard({ id, title, details, photoUri, favorite }: RecipeCardProps) {

@@ -71,9 +71,15 @@ export async function keepPhoto(uri: string): Promise<string> {
   folder.create({ intermediates: true, idempotent: true });
   const name = `${newId()}.jpg`;
   // The thumbnail goes first: a photo is only kept once both files are in place.
-  await thumbnail.move(new File(folder, thumbnailKey(name)));
-  await photo.move(new File(folder, name));
-  return `${KEPT_PHOTO_PREFIX}${name}`;
+  const kept = `${KEPT_PHOTO_PREFIX}${name}`;
+  try {
+    await thumbnail.move(new File(folder, thumbnailKey(name)));
+    await photo.move(new File(folder, name));
+  } catch (error) {
+    removePhoto(kept); // Leave no half-kept photo behind.
+    throw error;
+  }
+  return kept;
 }
 
 /** Deletes a kept photo and its thumbnail, once no recipe uses them. A failure only leaves stray files. */

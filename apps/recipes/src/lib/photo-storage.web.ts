@@ -56,8 +56,13 @@ export async function keepPhoto(uri: string): Promise<string> {
   const thumbnail = await shrink(image, THUMBNAIL_MAX_SIDE);
   const key = newId();
   // The thumbnail goes first: a photo is only kept once both are in place.
-  await putPhoto(thumbnailKey(key), thumbnail);
-  await putPhoto(key, photo);
+  try {
+    await putPhoto(thumbnailKey(key), thumbnail);
+    await putPhoto(key, photo);
+  } catch (error) {
+    removePhoto(`${KEPT_PHOTO_PREFIX}${key}`); // Leave no half-kept photo behind.
+    throw error;
+  }
   return `${KEPT_PHOTO_PREFIX}${key}`;
 }
 

@@ -29,6 +29,19 @@ describe('keptPhotoKey', () => {
     expect(keptPhotoKey('blob:http://localhost/3f2b')).toBeUndefined();
     expect(keptPhotoKey('')).toBeUndefined();
   });
+
+  it('reads a web key and a phone file name made from a UUID', () => {
+    expect(keptPhotoKey('photo:0b6c2f4e-8a1d-4c3b-9f7e-2d5a6b8c9e01')).toBe(
+      '0b6c2f4e-8a1d-4c3b-9f7e-2d5a6b8c9e01',
+    );
+    expect(keptPhotoKey('photo:0b6c2f4e-8a1d.jpg')).toBe('0b6c2f4e-8a1d.jpg');
+  });
+
+  it('rejects keys that could reach outside the photo folder', () => {
+    expect(keptPhotoKey('photo:../store.db')).toBeUndefined();
+    expect(keptPhotoKey('photo:sub/3f2b.jpg')).toBeUndefined();
+    expect(keptPhotoKey('photo:/etc/passwd')).toBeUndefined();
+  });
 });
 
 describe('needsKeeping', () => {

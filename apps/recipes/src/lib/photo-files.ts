@@ -35,11 +35,21 @@ export function fitWithin(
  */
 export const KEPT_PHOTO_PREFIX = 'photo:';
 
+/**
+ * A kept photo's key: letters, digits and dashes (a UUID), with ".jpg" on
+ * phones. Nothing else is accepted, so a URI such as "photo:../x" (one day
+ * maybe from another device, through sync) can never reach outside the
+ * photo folder.
+ */
+const KEPT_PHOTO_KEY = /^[\w-]+(\.jpg)?$/;
+
 /** The key of a kept photo, or undefined if the URI isn't one. */
 export function keptPhotoKey(uri: string): string | undefined {
-  return uri.startsWith(KEPT_PHOTO_PREFIX) && uri.length > KEPT_PHOTO_PREFIX.length
-    ? uri.slice(KEPT_PHOTO_PREFIX.length)
-    : undefined;
+  if (!uri.startsWith(KEPT_PHOTO_PREFIX)) {
+    return undefined;
+  }
+  const key = uri.slice(KEPT_PHOTO_PREFIX.length);
+  return KEPT_PHOTO_KEY.test(key) ? key : undefined;
 }
 
 /**

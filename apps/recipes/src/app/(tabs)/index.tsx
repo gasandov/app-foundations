@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { FlatList, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RecipeFiltersPanel } from '@/components/recipes/recipe-filters-panel';
@@ -28,6 +28,9 @@ import { searchRecipes } from '@/lib/recipe-search';
 import { useTable } from '@/store/hooks';
 import { filterableRecipesFromTables } from '@/store/recipes';
 
+// Built once, so the list doesn't see new style objects on every render.
+const GRID_CONTENT_STYLE = { maxWidth: GRID_MAX_WIDTH };
+
 /** The message shown when the list is empty, by why it is empty. */
 function emptyMessage(reason: EmptyReason, query: string) {
   switch (reason) {
@@ -53,6 +56,7 @@ export default function RecipesScreen() {
   const [showFilters, setShowFilters] = useState(false);
   const { width } = useWindowDimensions();
   const columns = gridColumns(Math.min(width, GRID_MAX_WIDTH));
+  const cellStyle = useMemo((): ViewStyle => ({ width: `${100 / columns}%` }), [columns]);
 
   const all = useMemo(
     () => filterableRecipesFromTables({ recipes, recipeIngredients, favorites }),
@@ -70,7 +74,7 @@ export default function RecipesScreen() {
     [all, filters, query],
   );
   const hasRecipes = all.length > 0;
-  // Favoritas has its own chip, so the Filtros button counts only the others.
+  // The favorites chip is separate, so the filters button counts only the others.
   const panelFilterCount = activeFilterCount({ ...filters, favoritesOnly: false });
   const strings = es.recipeFilters;
 
@@ -160,12 +164,12 @@ export default function RecipesScreen() {
         ListHeaderComponent={header}
         // On wide web windows the grid stops growing and sits in the middle.
         contentContainerClassName="w-full self-center px-4 pb-6"
-        contentContainerStyle={{ maxWidth: GRID_MAX_WIDTH }}
+        contentContainerStyle={GRID_CONTENT_STYLE}
         renderItem={({ item }) => {
           const row = recipes[item.id];
           return (
             // A fixed share of the row, not flex-1, so a lone last card keeps its size.
-            <View style={{ width: `${100 / columns}%` }}>
+            <View style={cellStyle}>
               <RecipeCard
                 id={item.id}
                 title={item.title}

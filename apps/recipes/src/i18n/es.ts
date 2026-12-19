@@ -18,8 +18,8 @@ export const es = {
     searchLabel: 'Buscar recetas por nombre',
     noResults: (query: string) => `No hay recetas que coincidan con "${query}".`,
     minutes: (minutes: number) => `${minutes} min`,
-    openRecipe: (title: string) => `Ver receta ${title}`,
-    openFavoriteRecipe: (title: string) => `Ver receta ${title} (favorita)`,
+    openRecipe: (title: string) => `Ver receta «${title}»`,
+    openFavoriteRecipe: (title: string) => `Ver receta «${title}» (favorita)`,
     detailsSeparator: ' · ',
   },
   recipeFilters: {
