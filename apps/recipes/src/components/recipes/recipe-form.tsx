@@ -201,9 +201,7 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
       />
 
       <VStack space="md">
-        <Heading size="lg" accessibilityRole="header">
-          {form.ingredients}
-        </Heading>
+        <Heading size="lg">{form.ingredients}</Heading>
         {draft.ingredients.map((row, index) => (
           <IngredientRow
             key={ingredientKeys.keys[index]}
@@ -230,9 +228,7 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
       </VStack>
 
       <VStack space="md">
-        <Heading size="lg" accessibilityRole="header">
-          {form.steps}
-        </Heading>
+        <Heading size="lg">{form.steps}</Heading>
         {draft.steps.map((step, index) => (
           <HStack key={stepKeys.keys[index]} space="sm" className="items-end">
             <FormField
