@@ -1,3 +1,4 @@
+import { totalMinutes, type FilterableRecipe } from '@/lib/recipe-filters';
 import type { UnitCode } from '@/lib/units';
 import { newId } from '@/lib/uuid';
 
@@ -194,6 +195,32 @@ export function recipeFromTables(id: string, tables: RecipeTables): Recipe | und
     .sort((a, b) => a.position - b.position)
     .map((step) => step.text);
   return { id, ...row, ingredients, steps };
+}
+
+/** The tables the Recetas list is filtered from. */
+export type RecipeListTables = Readonly<{
+  recipes: Table<AppTables, 'recipes'>;
+  recipeIngredients: Table<AppTables, 'recipeIngredients'>;
+  favorites: Table<AppTables, 'favorites'>;
+}>;
+
+/** Every recipe with the fields the list's search and filters need. */
+export function filterableRecipesFromTables(tables: RecipeListTables): FilterableRecipe[] {
+  const ingredientNames = new Map<string, string[]>();
+  for (const line of Object.values(tables.recipeIngredients)) {
+    const names = ingredientNames.get(line.recipeId) ?? [];
+    names.push(line.ingredientName);
+    ingredientNames.set(line.recipeId, names);
+  }
+  return Object.entries(tables.recipes).map(([id, row]) => ({
+    id,
+    title: row.title,
+    cuisine: row.cuisine,
+    course: row.course,
+    totalMinutes: totalMinutes(row.prepMinutes, row.cookMinutes),
+    ingredientNames: ingredientNames.get(id) ?? [],
+    favorite: id in tables.favorites,
+  }));
 }
 
 /** Reads a recipe with its ingredients and steps in order, or undefined. */

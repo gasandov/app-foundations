@@ -19,10 +19,10 @@ export function normalizeForSearch(text: string): string {
  * accents, sorted by title in Spanish alphabetical order. An empty query
  * returns every recipe.
  */
-export function searchRecipes(
-  recipes: readonly RecipeSummary[],
+export function searchRecipes<T extends RecipeSummary>(
+  recipes: readonly T[],
   query: string,
-): readonly RecipeSummary[] {
+): readonly T[] {
   const words = normalizeForSearch(query).split(/\s+/).filter(Boolean);
   const matches = recipes.filter((recipe) => {
     const title = normalizeForSearch(recipe.title);

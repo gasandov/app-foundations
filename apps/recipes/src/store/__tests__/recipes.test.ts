@@ -2,6 +2,7 @@ import { createAppStore } from '../create-store';
 import {
   addRecipe,
   deleteRecipe,
+  filterableRecipesFromTables,
   getRecipe,
   type IngredientLine,
   isFavorite,
@@ -342,5 +343,46 @@ describe('ingredient line validation', () => {
   it('rejects negative times', () => {
     const store = createAppStore();
     expect(() => addRecipe(store, pastaInput({ cookMinutes: -5 }))).toThrow();
+  });
+});
+
+describe('filterableRecipesFromTables', () => {
+  it('lists each recipe with its total time, ingredient names and favorite mark', () => {
+    const store = createAppStore();
+    const deps = testDeps();
+    const pasta = addRecipe(
+      store,
+      pastaInput({ cuisine: 'Italiana', course: 'Plato fuerte', prepMinutes: 5, cookMinutes: 10 }),
+      deps,
+    );
+    const soup = addRecipe(store, pastaInput({ title: 'Sopa', ingredients: [] }), deps);
+    toggleFavorite(store, pasta, deps);
+
+    expect(
+      filterableRecipesFromTables({
+        recipes: store.getTable('recipes'),
+        recipeIngredients: store.getTable('recipeIngredients'),
+        favorites: store.getTable('favorites'),
+      }),
+    ).toEqual([
+      {
+        id: pasta,
+        title: 'Pasta con jitomate',
+        cuisine: 'Italiana',
+        course: 'Plato fuerte',
+        totalMinutes: 15,
+        ingredientNames: ['pasta', 'sal'],
+        favorite: true,
+      },
+      {
+        id: soup,
+        title: 'Sopa',
+        cuisine: '',
+        course: '',
+        totalMinutes: null,
+        ingredientNames: [],
+        favorite: false,
+      },
+    ]);
   });
 });
