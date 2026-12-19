@@ -3,7 +3,7 @@ import { ServingsStepper } from '@/components/recipes/servings-stepper';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
 import { COURSES, courseLabel, isCourse, type Meal } from '@/lib/menu';
-import { DAYS_IN_WEEK, dateOfDay } from '@/lib/week';
+import { DAYS_IN_WEEK, dateOfDay, dayLabel } from '@/lib/week';
 import type { DishPlacement } from '@/store/menus';
 
 type DishFormProps = Readonly<{
@@ -30,6 +30,7 @@ export function DishForm({ weekStart, value, meals, onChange }: DishFormProps) {
         es.week.shortDays[day] ?? '',
         dateOfDay(weekStart, day).getDate(),
       ),
+      accessibilityLabel: dayLabel(weekStart, day),
     }),
   );
   const mealOptions: readonly ChipOption<Meal>[] = meals.map((meal) => ({

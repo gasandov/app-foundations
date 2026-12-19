@@ -35,6 +35,11 @@ describe('courseForRecipe', () => {
     expect(courseForRecipe('Agua fresca')).toBe('drink');
   });
 
+  it('splits words on punctuation too', () => {
+    expect(courseForRecipe('Postre/Bebida')).toBe('dessert');
+    expect(courseForRecipe('Sopa, caldo')).toBe('soup');
+  });
+
   it('matches whole words, so "te" is not found inside other words', () => {
     expect(courseForRecipe('Caliente')).toBe('main');
   });

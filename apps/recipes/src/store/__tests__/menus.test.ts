@@ -114,6 +114,10 @@ describe('weekDishesFromTables', () => {
     addDish(store, { ...newDish, recipeId: otherRecipe }, deps);
     deleteRecipe(store, otherRecipe);
 
+    const outsideWeek = addDish(store, newDish, deps);
+    // A day outside the week can only arrive through sync, which checks types, not ranges.
+    store.setCell('menuItems', outsideWeek, 'day', 9);
+
     expect(weekDishesFromTables('2026-12-21', tables(store)).map((dish) => dish.id)).toEqual([
       kept,
     ]);

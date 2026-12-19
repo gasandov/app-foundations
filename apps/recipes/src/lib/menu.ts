@@ -3,7 +3,7 @@ import { normalizeForSearch } from '@/lib/recipe-search';
 
 import { DAYS_IN_WEEK } from './week';
 
-/** Meals of a day, in order. Shown as desayuno, comida and cena; comida is always on. */
+/** Meals of a day, in order: breakfast, lunch and dinner. Lunch (comida) is always on. */
 export const MEALS = ['breakfast', 'lunch', 'dinner'] as const;
 export type Meal = (typeof MEALS)[number];
 
@@ -45,7 +45,8 @@ export function courseForRecipe(recipeCourse: string): Course {
   if (text === '') {
     return DEFAULT_COURSE;
   }
-  const words = text.split(/\s+/);
+  // Any punctuation separates words too: "Postre/Bebida", "Sopa,".
+  const words = text.split(/[^a-z0-9]+/);
   const found = COURSES.find((course) =>
     COURSE_WORDS[course].some((word) =>
       word.includes(' ') ? text.includes(word) : words.includes(word),
@@ -54,10 +55,10 @@ export function courseForRecipe(recipeCourse: string): Course {
   return found ?? DEFAULT_COURSE;
 }
 
-/** Which optional meals the user turned on in Ajustes. */
+/** Which optional meals the user turned on in Settings. */
 export type MealSettings = Readonly<{ showBreakfast: boolean; showDinner: boolean }>;
 
-/** The meals to show: comida always, desayuno and cena when turned on or already planned. */
+/** The meals to show: lunch always, breakfast and dinner when turned on or already planned. */
 export function visibleMeals(settings: MealSettings, plannedMeals: readonly Meal[]): Meal[] {
   return MEALS.filter(
     (meal) =>

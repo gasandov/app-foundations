@@ -114,8 +114,17 @@ export function dishFromTables(id: string, tables: MenuTables): MenuDish | undef
 /** Every dish planned for the week that starts on `weekStart`. */
 export function weekDishesFromTables(weekStart: string, tables: MenuTables): MenuDish[] {
   const menuId = menuIdForWeek(weekStart);
-  return Object.entries(tables.menuItems)
-    .filter(([, item]) => item.menuId === menuId)
-    .map(([id]) => dishFromTables(id, tables))
-    .filter((dish) => dish !== undefined);
+  return (
+    Object.entries(tables.menuItems)
+      // A day outside the week (e.g. from a bad sync) has nowhere to show, so it is left out.
+      .filter(
+        ([, item]) =>
+          item.menuId === menuId &&
+          Number.isInteger(item.day) &&
+          item.day >= 0 &&
+          item.day < DAYS_IN_WEEK,
+      )
+      .map(([id]) => dishFromTables(id, tables))
+      .filter((dish) => dish !== undefined)
+  );
 }

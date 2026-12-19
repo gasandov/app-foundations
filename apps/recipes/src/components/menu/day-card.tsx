@@ -19,7 +19,7 @@ type DayCardProps = Readonly<{
 /** One day of the menu: its date, each visible meal with its dishes, and "Agregar platillo". */
 export function DayCard({ weekStart, plannedDay, isToday }: DayCardProps) {
   const label = dayLabel(weekStart, plannedDay.day);
-  // With only comida on, the meal's name adds nothing, so it is left out.
+  // With only lunch on, the meal's name adds nothing, so it is left out.
   const showMealNames = plannedDay.meals.length > 1;
   return (
     <VStack

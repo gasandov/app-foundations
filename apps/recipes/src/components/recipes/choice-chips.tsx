@@ -5,7 +5,12 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
 
-export type ChipOption<T> = Readonly<{ value: T; label: string }>;
+export type ChipOption<T> = Readonly<{
+  value: T;
+  label: string;
+  /** What screen readers say, when the label is shortened (e.g. "Mié 16"). */
+  accessibilityLabel?: string;
+}>;
 
 type ChoiceChipsProps<T> = Readonly<{
   label: string;
@@ -43,6 +48,7 @@ export function ChoiceChips<T extends string | number>({
         // gluestack's Button reads `role`; it ignores accessibilityRole and forces "button".
         role="radio"
         aria-checked={selected}
+        aria-label={option.accessibilityLabel}
         onPress={() => onChange(option.value)}
       >
         <ButtonText>{option.label}</ButtonText>

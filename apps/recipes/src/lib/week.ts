@@ -51,6 +51,17 @@ function weekStartDate(weekStart: string): Date {
   return date;
 }
 
+/** A week from a screen address: the given Monday, or the week of `today` when missing or wrong. */
+export function parseWeekParam(value: unknown, today: Date): string {
+  return typeof value === 'string' && isWeekStart(value) ? value : weekStartOf(today);
+}
+
+/** A day of the week from a screen address: 0 (Monday) to 6, or Monday when missing or wrong. */
+export function parseDayParam(value: unknown): number {
+  const day = typeof value === 'string' && value !== '' ? Number(value) : Number.NaN;
+  return Number.isInteger(day) && day >= 0 && day < DAYS_IN_WEEK ? day : 0;
+}
+
 /** The week start `weeks` weeks after `weekStart` (negative for earlier weeks). */
 export function addWeeks(weekStart: string, weeks: number): string {
   return toIsoDate(addDays(weekStartDate(weekStart), weeks * DAYS_IN_WEEK));

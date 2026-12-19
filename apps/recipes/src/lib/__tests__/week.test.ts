@@ -4,6 +4,8 @@ import {
   dayIndexOf,
   dayLabel,
   isWeekStart,
+  parseDayParam,
+  parseWeekParam,
   parseIsoDate,
   toIsoDate,
   weekRangeLabel,
@@ -80,6 +82,26 @@ describe('dayIndexOf', () => {
   });
 });
 
+describe('screen address params', () => {
+  const today = date(2026, 12, 19);
+
+  it('keeps a valid week and falls back to the current week', () => {
+    expect(parseWeekParam('2026-12-28', today)).toBe('2026-12-28');
+    expect(parseWeekParam('2026-12-29', today)).toBe('2026-12-14');
+    expect(parseWeekParam(undefined, today)).toBe('2026-12-14');
+    expect(parseWeekParam(['2026-12-28'], today)).toBe('2026-12-14');
+  });
+
+  it('keeps a valid day and falls back to Monday', () => {
+    expect(parseDayParam('6')).toBe(6);
+    expect(parseDayParam('0')).toBe(0);
+    expect(parseDayParam('7')).toBe(0);
+    expect(parseDayParam('2.5')).toBe(0);
+    expect(parseDayParam('')).toBe(0);
+    expect(parseDayParam(undefined)).toBe(0);
+  });
+});
+
 describe('labels', () => {
   const today = date(2026, 12, 19);
 
@@ -89,15 +111,15 @@ describe('labels', () => {
   });
 
   it('shows a week in one month', () => {
-    expect(weekRangeLabel('2026-12-21', today)).toBe('21 al 27 de diciembre');
+    expect(weekRangeLabel('2026-12-21', today)).toBe('Del 21 al 27 de diciembre');
   });
 
   it('shows both months when the week spans two', () => {
-    expect(weekRangeLabel('2026-11-30', today)).toBe('30 de noviembre al 6 de diciembre');
+    expect(weekRangeLabel('2026-11-30', today)).toBe('Del 30 de noviembre al 6 de diciembre');
   });
 
   it('adds the year only when the week leaves the current year', () => {
-    expect(weekRangeLabel('2026-12-28', today)).toBe('28 de diciembre al 3 de enero de 2027');
-    expect(weekRangeLabel('2027-01-04', today)).toBe('4 al 10 de enero de 2027');
+    expect(weekRangeLabel('2026-12-28', today)).toBe('Del 28 de diciembre al 3 de enero de 2027');
+    expect(weekRangeLabel('2027-01-04', today)).toBe('Del 4 al 10 de enero de 2027');
   });
 });

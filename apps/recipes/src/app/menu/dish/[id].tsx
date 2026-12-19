@@ -2,6 +2,7 @@ import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DishForm } from '@/components/menu/dish-form';
 import { RecipeThumbnail } from '@/components/menu/recipe-thumbnail';
 import { Button, ButtonText } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { VStack } from '@/components/ui/vstack';
 import { useGoBack } from '@/hooks/use-go-back';
 import { es } from '@/i18n/es';
 import { type MenuDish, visibleMeals } from '@/lib/menu';
+import { isWeekStart } from '@/lib/week';
 import { useTable, useValue } from '@/store/hooks';
 import { dishFromTables, removeDish, updateDish, type DishPlacement } from '@/store/menus';
 import { useAppStore } from '@/store/store-provider';
@@ -19,26 +21,64 @@ import { useAppStore } from '@/store/store-provider';
 export default function DishScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
+  const store = useAppStore();
   const menuItems = useTable('menuItems');
   const recipes = useTable('recipes');
   const menus = useTable('menus');
-  const dish = useMemo(() => dishFromTables(id, { menuItems, recipes }), [id, menuItems, recipes]);
-  const weekStart = menus[menuItems[id]?.menuId ?? '']?.weekStart;
+  const goBack = useGoBack('/menu');
+  const found = useMemo(() => {
+    const dish = dishFromTables(id, { menuItems, recipes });
+    const weekStart = menus[menuItems[id]?.menuId ?? '']?.weekStart ?? '';
+    // A week that isn't a Monday can only come from bad synced data; treat the dish as gone.
+    return dish === undefined || !isWeekStart(weekStart) ? undefined : { dish, weekStart };
+  }, [id, menuItems, recipes, menus]);
+  // Once the dish is saved or removed, the screen keeps showing it as it was
+  // while it closes, so it never flashes "not found" for a dish it just removed.
+  const [leavingWith, setLeavingWith] = useState<typeof found>();
+  const shown = leavingWith ?? found;
 
-  if (dish === undefined || weekStart === undefined) {
+  if (shown === undefined) {
     return (
-      <VStack className="flex-1 bg-background p-6">
+      <VStack space="md" className="flex-1 bg-background p-6">
         <Stack.Screen options={{ title: es.dishForm.editTitle }} />
         <Text>{es.dishForm.notFound}</Text>
+        <Button className="min-h-11 self-start" onPress={goBack}>
+          <ButtonText>{es.dishForm.goToMenu}</ButtonText>
+        </Button>
       </VStack>
     );
   }
-  return <DishEditor key={dish.id} dish={dish} weekStart={weekStart} />;
+
+  function leave(change: () => void) {
+    if (leavingWith !== undefined) {
+      return; // A second tap while the screen closes.
+    }
+    setLeavingWith(shown);
+    goBack();
+    change();
+  }
+
+  return (
+    <DishEditor
+      key={shown.dish.id}
+      dish={shown.dish}
+      weekStart={shown.weekStart}
+      onCancel={goBack}
+      onSave={(placement) => leave(() => updateDish(store, id, placement))}
+      onRemove={() => leave(() => removeDish(store, id))}
+    />
+  );
 }
 
-function DishEditor({ dish, weekStart }: Readonly<{ dish: MenuDish; weekStart: string }>) {
-  const store = useAppStore();
-  const goBack = useGoBack('/menu');
+type DishEditorProps = Readonly<{
+  dish: MenuDish;
+  weekStart: string;
+  onCancel: () => void;
+  onSave: (placement: DishPlacement) => void;
+  onRemove: () => void;
+}>;
+
+function DishEditor({ dish, weekStart, onCancel, onSave, onRemove }: DishEditorProps) {
   const showBreakfast = useValue('showBreakfast');
   const showDinner = useValue('showDinner');
   const [placement, setPlacement] = useState<DishPlacement>({
@@ -47,6 +87,7 @@ function DishEditor({ dish, weekStart }: Readonly<{ dish: MenuDish; weekStart: s
     course: dish.course,
     servings: dish.servings,
   });
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
   const strings = es.dishForm;
   const servingsText = es.recipeDetail.servingsValue(placement.servings);
 
@@ -84,30 +125,29 @@ function DishEditor({ dish, weekStart }: Readonly<{ dish: MenuDish; weekStart: s
         onChange={setPlacement}
       />
       <VStack space="md">
-        <Button
-          className="min-h-11"
-          onPress={() => {
-            updateDish(store, dish.id, placement);
-            goBack();
-          }}
-        >
+        <Button className="min-h-11" onPress={() => onSave(placement)}>
           <ButtonText>{strings.save}</ButtonText>
         </Button>
-        <Button variant="outline" className="min-h-11" onPress={goBack}>
+        <Button variant="outline" className="min-h-11" onPress={onCancel}>
           <ButtonText>{strings.cancel}</ButtonText>
         </Button>
-        <Button
-          variant="outline"
-          className="min-h-11"
-          onPress={() => {
-            // Leave first, so the screen doesn't flash "not found" for the removed dish.
-            goBack();
-            removeDish(store, dish.id);
-          }}
-        >
+        <Button variant="outline" className="min-h-11" onPress={() => setConfirmingRemove(true)}>
           <ButtonText className="text-destructive">{strings.remove}</ButtonText>
         </Button>
       </VStack>
+      <ConfirmDialog
+        visible={confirmingRemove}
+        title={strings.removeTitle}
+        message={strings.removeMessage(dish.title)}
+        confirmLabel={strings.removeConfirm}
+        cancelLabel={strings.cancel}
+        destructive
+        onCancel={() => setConfirmingRemove(false)}
+        onConfirm={() => {
+          setConfirmingRemove(false);
+          onRemove();
+        }}
+      />
     </ScrollView>
   );
 }

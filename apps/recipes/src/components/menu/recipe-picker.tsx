@@ -1,12 +1,11 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList } from 'react-native';
 
-import { RecipeThumbnail } from '@/components/menu/recipe-thumbnail';
+import { RecipeRow } from '@/components/menu/recipe-row';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { Input, InputField } from '@/components/ui/input';
-import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
@@ -16,11 +15,13 @@ import { useTable } from '@/store/hooks';
 import { filterableRecipesFromTables } from '@/store/recipes';
 
 type RecipePickerProps = Readonly<{
+  /** A muted line under the heading, e.g. which day is being planned. */
+  subtitle: string;
   onPick: (recipeId: string) => void;
 }>;
 
 /** "Elige una receta": a searchable list of saved recipes, favorites included. */
-export function RecipePicker({ onPick }: RecipePickerProps) {
+export function RecipePicker({ subtitle, onPick }: RecipePickerProps) {
   const recipes = useTable('recipes');
   const recipeIngredients = useTable('recipeIngredients');
   const favorites = useTable('favorites');
@@ -34,7 +35,10 @@ export function RecipePicker({ onPick }: RecipePickerProps) {
 
   const header = (
     <VStack space="md" className="pb-2">
-      <Heading size="lg">{strings.chooseRecipe}</Heading>
+      <VStack space="xs">
+        <Heading size="lg">{strings.chooseRecipe}</Heading>
+        <Text className="text-muted-foreground">{subtitle}</Text>
+      </VStack>
       {all.length === 0 ? (
         <VStack space="md">
           <Text>{strings.noRecipes}</Text>
@@ -75,27 +79,18 @@ export function RecipePicker({ onPick }: RecipePickerProps) {
         const row = recipes[item.id];
         const details = row === undefined ? '' : recipeDetails(row);
         return (
-          <Pressable
+          <RecipeRow
+            recipeId={item.id}
+            photoUri={row?.photoUri ?? ''}
+            title={item.title}
+            details={details}
             accessibilityRole="button"
             accessibilityLabel={es.recipes.cardLabel(
               strings.chooseRecipeLabel(item.title),
               details,
             )}
             onPress={() => onPick(item.id)}
-            className="min-h-14 flex-row items-center gap-3 rounded-lg p-1 active:bg-muted/50 web:hover:bg-muted/50 web:focus-visible:ring-2 web:focus-visible:ring-primary"
-          >
-            <RecipeThumbnail recipeId={item.id} photoUri={row?.photoUri ?? ''} />
-            <View className="flex-1 gap-0.5">
-              <Text bold className="line-clamp-2 leading-snug">
-                {item.title}
-              </Text>
-              {details === '' ? null : (
-                <Text size="sm" className="line-clamp-1 text-muted-foreground">
-                  {details}
-                </Text>
-              )}
-            </View>
-          </Pressable>
+          />
         );
       }}
     />

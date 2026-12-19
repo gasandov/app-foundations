@@ -1,8 +1,8 @@
-import { Switch } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Heading } from '@/components/ui/heading';
-import { HStack } from '@/components/ui/hstack';
+import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
@@ -14,21 +14,32 @@ type SettingSwitchProps = Readonly<{
   valueId: 'showBreakfast' | 'showDinner';
 }>;
 
-/** A labeled on/off setting saved in the store. */
+/** A labeled on/off setting saved in the store; the whole row toggles it. */
 function SettingSwitch({ label, valueId }: SettingSwitchProps) {
   const store = useAppStore();
   const value = useValue(valueId);
+  function toggle() {
+    store.setValue(valueId, !value);
+  }
   return (
-    <HStack space="md" className="min-h-11 items-center justify-between">
+    <Pressable
+      role="switch"
+      aria-checked={value}
+      aria-label={label}
+      onPress={toggle}
+      className="min-h-12 flex-row items-center justify-between gap-4 rounded-lg px-1 active:bg-muted/50 web:hover:bg-muted/50 web:focus-visible:ring-2 web:focus-visible:ring-primary"
+    >
       <Text className="flex-1">{label}</Text>
-      <Switch
-        value={value}
-        onValueChange={(next) => {
-          store.setValue(valueId, next);
-        }}
-        accessibilityLabel={label}
-      />
-    </HStack>
+      {/* Only shows the state, drawn from theme colors: the row is the control. */}
+      <View
+        className={`h-7 w-12 justify-center rounded-full px-0.5 ${value ? 'items-end bg-primary' : 'items-start bg-muted-foreground'}`}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+      >
+        <View className="h-6 w-6 rounded-full bg-background" />
+      </View>
+    </Pressable>
   );
 }
 

@@ -17,7 +17,7 @@ import { ingredientText } from '@/lib/ingredient-text';
 import { removePhoto } from '@/lib/photo-storage';
 import { recipeDetails } from '@/lib/recipe-details';
 import { scaleIngredients } from '@/lib/scaling';
-import { stepServings } from '@/lib/servings';
+import { parseServingsParam } from '@/lib/servings';
 import { useTable } from '@/store/hooks';
 import { deleteRecipe, recipeFromTables, type Recipe } from '@/store/recipes';
 import { useAppStore } from '@/store/store-provider';
@@ -26,7 +26,6 @@ export default function RecipeDetailScreen() {
   // `servings` is set when the recipe opens from a menu dish, to show it scaled for that dish.
   const params = useLocalSearchParams<{ id: string; servings?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
-  const startServings = Number(params.servings);
   // Reactive reads: the screen re-renders when these tables change.
   const recipes = useTable('recipes');
   const recipeIngredients = useTable('recipeIngredients');
@@ -44,7 +43,7 @@ export default function RecipeDetailScreen() {
       </VStack>
     );
   }
-  const initialServings = Number.isFinite(startServings) ? startServings : recipe.baseServings;
+  const initialServings = parseServingsParam(params.servings, recipe.baseServings);
   // Keyed so the servings reset when another recipe opens or its base servings change.
   return (
     <RecipeDetail
@@ -59,7 +58,7 @@ function RecipeDetail({
   recipe,
   initialServings,
 }: Readonly<{ recipe: Recipe; initialServings: number }>) {
-  const [servings, setServings] = useState(() => stepServings(initialServings, 0));
+  const [servings, setServings] = useState(initialServings);
   const ingredients = scaleIngredients(recipe.ingredients, recipe.baseServings, servings);
   const details = recipeDetails(recipe);
   const store = useAppStore();

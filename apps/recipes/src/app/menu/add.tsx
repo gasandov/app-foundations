@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { DishForm } from '@/components/menu/dish-form';
@@ -13,27 +13,16 @@ import { useGoBack } from '@/hooks/use-go-back';
 import { es } from '@/i18n/es';
 import { courseForRecipe, visibleMeals } from '@/lib/menu';
 import { stepServings } from '@/lib/servings';
-import { DAYS_IN_WEEK, isWeekStart, weekStartOf } from '@/lib/week';
+import { dayLabel, parseDayParam, parseWeekParam } from '@/lib/week';
 import { useTable, useValue } from '@/store/hooks';
 import { addDish, type DishPlacement } from '@/store/menus';
 import { useAppStore } from '@/store/store-provider';
 
-/** The week and day from the address, or this week's Monday when missing or wrong. */
-function useTarget() {
-  const params = useLocalSearchParams<{ week?: string; day?: string }>();
-  const weekStart =
-    typeof params.week === 'string' && isWeekStart(params.week)
-      ? params.week
-      : weekStartOf(new Date());
-  const day = Number(params.day);
-  return {
-    weekStart,
-    day: Number.isInteger(day) && day >= 0 && day < DAYS_IN_WEEK ? day : 0,
-  };
-}
-
 export default function AddDishScreen() {
-  const { weekStart, day } = useTarget();
+  const params = useLocalSearchParams<{ week?: string; day?: string }>();
+  const [weekStart] = useState(() => parseWeekParam(params.week, new Date()));
+  const day = parseDayParam(params.day);
+  const adding = useRef(false);
   const store = useAppStore();
   const goBack = useGoBack('/menu');
   const recipes = useTable('recipes');
@@ -54,6 +43,7 @@ export default function AddDishScreen() {
       <>
         <Stack.Screen options={{ title: strings.addTitle }} />
         <RecipePicker
+          subtitle={es.dishForm.forDay(dayLabel(weekStart, placement.day))}
           onPick={(id) => {
             const picked = recipes[id];
             setRecipeId(id);
@@ -80,7 +70,11 @@ export default function AddDishScreen() {
           {recipe.title}
         </Heading>
       </HStack>
-      <Button variant="link" className="min-h-11 self-start" onPress={() => setRecipeId(undefined)}>
+      <Button
+        variant="outline"
+        className="min-h-11 self-start"
+        onPress={() => setRecipeId(undefined)}
+      >
         <ButtonText>{strings.changeRecipe}</ButtonText>
       </Button>
       <DishForm
@@ -93,6 +87,10 @@ export default function AddDishScreen() {
         <Button
           className="min-h-11"
           onPress={() => {
+            if (adding.current) {
+              return; // A second tap while the screen closes would add the dish twice.
+            }
+            adding.current = true;
             addDish(store, { ...placement, weekStart, recipeId });
             goBack();
           }}
