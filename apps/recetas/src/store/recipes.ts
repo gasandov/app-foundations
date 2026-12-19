@@ -1,7 +1,7 @@
 import type { UnitCode } from '@/lib/units';
 import { newId } from '@/lib/uuid';
 
-import type { RecetasStore } from './create-store';
+import type { AppStore } from './create-store';
 
 export type SourceType = 'manual' | 'instagram' | 'facebook';
 
@@ -89,7 +89,7 @@ function recipeCells(input: RecipeInput) {
 }
 
 function childRowIds(
-  store: RecetasStore,
+  store: AppStore,
   tableId: 'recipeIngredients' | 'recipeSteps' | 'menuItems',
   recipeId: string,
 ): string[] {
@@ -100,7 +100,7 @@ function childRowIds(
 
 /** Child row ids of a recipe, ordered by position. */
 function orderedChildRowIds(
-  store: RecetasStore,
+  store: AppStore,
   tableId: 'recipeIngredients' | 'recipeSteps',
   recipeId: string,
 ): string[] {
@@ -115,7 +115,7 @@ function orderedChildRowIds(
  * new ids; that keeps lines from being duplicated when two devices' edits are
  * merged during sync. Rows left over from a longer old list are deleted.
  */
-function writeChildren(store: RecetasStore, recipeId: string, input: RecipeInput, deps: Deps) {
+function writeChildren(store: AppStore, recipeId: string, input: RecipeInput, deps: Deps) {
   const ingredientRowIds = orderedChildRowIds(store, 'recipeIngredients', recipeId);
   input.ingredients.forEach((line, position) => {
     store.setRow('recipeIngredients', ingredientRowIds[position] ?? deps.newId(), {
@@ -141,7 +141,7 @@ function writeChildren(store: RecetasStore, recipeId: string, input: RecipeInput
   }
 }
 
-function deleteChildren(store: RecetasStore, recipeId: string) {
+function deleteChildren(store: AppStore, recipeId: string) {
   for (const rowId of childRowIds(store, 'recipeIngredients', recipeId)) {
     store.delRow('recipeIngredients', rowId);
   }
@@ -151,7 +151,7 @@ function deleteChildren(store: RecetasStore, recipeId: string) {
 }
 
 /** Adds a recipe with its ingredients and steps. Returns the new recipe id. */
-export function addRecipe(store: RecetasStore, input: RecipeInput, deps: Deps = defaultDeps) {
+export function addRecipe(store: AppStore, input: RecipeInput, deps: Deps = defaultDeps) {
   validate(input);
   const id = deps.newId();
   const now = deps.now();
@@ -163,7 +163,7 @@ export function addRecipe(store: RecetasStore, input: RecipeInput, deps: Deps = 
 }
 
 /** Reads a recipe with its ingredients and steps in order, or undefined. */
-export function getRecipe(store: RecetasStore, id: string): Recipe | undefined {
+export function getRecipe(store: AppStore, id: string): Recipe | undefined {
   if (!store.hasRow('recipes', id)) {
     return undefined;
   }
@@ -186,13 +186,13 @@ export function getRecipe(store: RecetasStore, id: string): Recipe | undefined {
 }
 
 /** Lists every recipe id, newest first. */
-export function listRecipeIds(store: RecetasStore): string[] {
+export function listRecipeIds(store: AppStore): string[] {
   return store.getSortedRowIds('recipes', 'createdAt', true);
 }
 
 /** Replaces a recipe's fields, ingredients and steps. Returns false if it doesn't exist. */
 export function updateRecipe(
-  store: RecetasStore,
+  store: AppStore,
   id: string,
   input: RecipeInput,
   deps: Deps = defaultDeps,
@@ -213,7 +213,7 @@ export function updateRecipe(
  * its favorite mark and its dishes in weekly menus. Returns false if it
  * doesn't exist.
  */
-export function deleteRecipe(store: RecetasStore, id: string): boolean {
+export function deleteRecipe(store: AppStore, id: string): boolean {
   if (!store.hasRow('recipes', id)) {
     return false;
   }
@@ -228,13 +228,13 @@ export function deleteRecipe(store: RecetasStore, id: string): boolean {
   return true;
 }
 
-export function isFavorite(store: RecetasStore, recipeId: string): boolean {
+export function isFavorite(store: AppStore, recipeId: string): boolean {
   return store.hasRow('favorites', recipeId);
 }
 
 /** Marks or unmarks a recipe as favorite. Returns the new state. */
 export function toggleFavorite(
-  store: RecetasStore,
+  store: AppStore,
   recipeId: string,
   deps: Deps = defaultDeps,
 ): boolean {

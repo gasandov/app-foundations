@@ -10,7 +10,7 @@ import { UNIT_CODES } from '@/lib/units';
  * Every row id is a client-generated UUID, except `favorites`, whose row id
  * is the recipe id so a recipe can only be a favorite once.
  */
-export function createRecetasStore() {
+export function createAppStore() {
   return createMergeableStore().setSchema(
     {
       recipes: {
@@ -76,4 +76,4 @@ export function createRecetasStore() {
   );
 }
 
-export type RecetasStore = ReturnType<typeof createRecetasStore>;
+export type AppStore = ReturnType<typeof createAppStore>;

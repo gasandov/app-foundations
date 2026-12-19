@@ -1,11 +1,11 @@
 import { createLocalPersister } from 'tinybase/persisters/persister-browser/with-schemas';
 
-import type { RecetasStore } from './create-store';
+import type { AppStore } from './create-store';
 
-const STORAGE_KEY = 'recetas';
+const STORAGE_KEY = 'recipes';
 
 /** Web: saves the store in the browser's local storage. */
-export function createRecetasPersister(store: RecetasStore, onError: (error: unknown) => void) {
+export function createAppPersister(store: AppStore, onError: (error: unknown) => void) {
   return createLocalPersister(store, STORAGE_KEY, onError);
 }
 
