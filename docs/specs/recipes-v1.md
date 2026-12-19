@@ -27,7 +27,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 | **Recetas** | Two-column photo grid (name below each photo), search, filters (Cocina, Ingrediente, Tiempo, Favoritas), add button |
 | **Detalle de receta** | Ingredients scaled to chosen servings (selector "Porciones"), steps, favorite, edit, delete, add to menu |
 | **Nueva receta / Editar receta** | Title, cuisine, course, base servings, ingredients (quantity, unit, name, note), steps, photo, source link |
-| **Favoritas** | Favorite recipes |
+| **Favoritas** | Favorite recipes: a «Favoritas» filter chip on Recetas, combinable with the other filters (owner, 2026-12-19) |
 | **Menú semanal** | Week view by day; **comida** is the default meal, desayuno and cena can be turned on; add dish with servings and course (plato fuerte, guarnición, postre, …); "Generar con CHEF" |
 | **Lista de compras** | Ingredients for the week, grouped by store section, with totals; tick off; add extra items |
 | **CHEF** | Chat with CHEF; generate a week with preferences (cuisines, days, servings, restrictions) |
@@ -92,7 +92,7 @@ Each task is one PR. The app works offline throughout, since all data is on the 
 - [x] **3. Scaling and units logic.** Pure functions: scale quantities by servings, skip "al gusto" lines, convert g↔kg and ml↔l, keep tazas/cucharadas, round per unit. *Tests:* the 500 g → 4 servings → 1 kg for 8 example, rounding, eggs/pieces, mixed units.
 - [x] **4. Recipe list and detail.** Recetas list with search by name; Detalle de receta with "Porciones" selector showing scaled ingredients and steps. *Manual check:* list, open, change servings.
 - [x] **5. Create, edit and delete recipes.** Nueva receta / Editar receta form: title, cuisine, course, base servings, times, ingredient rows (quantity, unit, name, note, "al gusto"), steps, photo from camera or gallery (stored on device), source link; delete with confirmation. *Tests:* form validation. *Status:* done; photos per [0013](../decisions/0013-recipe-photos.md).
-- [ ] **6. Filters and favorites.** Filters by cocina, ingrediente, tiempo, tipo de plato and favoritas; favorite toggle; Favoritas list. *Tests:* filter logic.
+- [x] **6. Filters and favorites.** Filters by cocina, ingrediente, tiempo, tipo de plato and favoritas; favorite toggle; Favoritas list. *Tests:* filter logic. The Favoritas list is a filter chip on Recetas, not its own screen (owner, 2026-12-19).
 - [ ] **7. Weekly menu.** Menú semanal: week view, comida by default with desayuno/cena switchable in Ajustes; add a recipe with servings and course (plato fuerte, guarnición, postre…); move and remove dishes; change week. *Manual check:* plan a full week.
 - [ ] **8. Grocery list logic.** Build the list from the week's menu: scale each dish, merge the same ingredient, add compatible units, list incompatible ones separately, group by store section; keep ticked items and extras when the menu changes. *Tests:* merging, units, regeneration.
 - [ ] **9. Grocery list screen.** Lista de compras grouped by section; tick off; add extra items; clear ticked. *Manual check:* full shopping flow, airplane mode.
