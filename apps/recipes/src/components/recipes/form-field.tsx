@@ -68,7 +68,7 @@ export function FieldError({ message }: Readonly<{ message: string | undefined }
     return null;
   }
   return (
-    <Text size="sm" className="text-destructive" accessibilityLiveRegion="polite">
+    <Text size="sm" className="text-destructive" aria-live="polite">
       {message}
     </Text>
   );

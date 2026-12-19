@@ -14,9 +14,7 @@ export function PlaceholderScreen({ title, message }: PlaceholderScreenProps) {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <VStack space="md" className="p-6">
-        <Heading size="2xl" accessibilityRole="header">
-          {title}
-        </Heading>
+        <Heading size="2xl">{title}</Heading>
         <Text className="text-muted-foreground">{message}</Text>
       </VStack>
     </SafeAreaView>

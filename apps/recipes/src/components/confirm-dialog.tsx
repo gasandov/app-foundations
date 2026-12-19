@@ -49,11 +49,8 @@ export function ConfirmDialog({
           role="alertdialog"
           aria-modal
           aria-label={title}
-          accessibilityViewIsModal
         >
-          <Heading size="lg" accessibilityRole="header">
-            {title}
-          </Heading>
+          <Heading size="lg">{title}</Heading>
           <Text>{message}</Text>
           <HStack space="md" className="justify-end">
             <Button variant="outline" className="min-h-11" onPress={onCancel}>
