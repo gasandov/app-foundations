@@ -20,6 +20,9 @@ export const es = {
     minutes: (minutes: number) => `${minutes} min`,
     openRecipe: (title: string) => `Ver receta «${title}»`,
     openFavoriteRecipe: (title: string) => `Ver receta «${title}» (favorita)`,
+    /** A card's screen-reader label: what it opens, then its details ("Mexicana · Postre · 45 min"). */
+    cardLabel: (openLabel: string, details: string) =>
+      details === '' ? openLabel : `${openLabel}. ${details}`,
     detailsSeparator: ' · ',
   },
   recipeFilters: {

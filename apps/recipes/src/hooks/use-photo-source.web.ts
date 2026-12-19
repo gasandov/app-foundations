@@ -14,13 +14,14 @@ async function readPhoto(key: string, size: PhotoSize): Promise<Blob | undefined
  * The URI an <Image> can show for a recipe photo. A saved web photo lives in
  * the browser's photo database, so it is read into a temporary blob URL,
  * freed when the photo changes or the screen closes. A photo just picked is
- * already a blob URL. Returns '' while the photo loads or if it is missing.
+ * already a blob URL. Returns '' while the photo loads, and undefined if it
+ * is missing or can't be read.
  * With 'thumbnail', the photo's small copy is used when it has one.
  */
-export function usePhotoSource(uri: string, size: PhotoSize = 'full'): string {
+export function usePhotoSource(uri: string, size: PhotoSize = 'full'): string | undefined {
   const key = keptPhotoKey(uri);
   const wanted = key === undefined ? undefined : `${size}:${key}`;
-  const [loaded, setLoaded] = useState<Readonly<{ wanted: string; url: string }>>();
+  const [loaded, setLoaded] = useState<Readonly<{ wanted: string; url: string | undefined }>>();
 
   useEffect(() => {
     if (key === undefined || wanted === undefined) {
@@ -30,13 +31,17 @@ export function usePhotoSource(uri: string, size: PhotoSize = 'full'): string {
     let cancelled = false;
     readPhoto(key, size)
       .then((photo) => {
-        if (cancelled || photo === undefined) {
+        if (cancelled) {
           return;
         }
-        url = URL.createObjectURL(photo);
+        url = photo === undefined ? undefined : URL.createObjectURL(photo);
         setLoaded({ wanted, url });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) {
+          setLoaded({ wanted, url: undefined });
+        }
+      });
     return () => {
       cancelled = true;
       if (url !== undefined) {

@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { FavoriteIcon } from '@/components/recipes/favorite-icon';
@@ -41,27 +42,34 @@ function PhotoPlaceholder({ id }: Readonly<{ id: string }>) {
  */
 export function RecipeCard({ id, title, details, photoUri, favorite }: RecipeCardProps) {
   const source = usePhotoSource(photoUri, 'thumbnail');
+  // The photo that failed to load, if any; a new photo gets a new try.
+  const [failedUri, setFailedUri] = useState<string>();
+  const showPhoto = photoUri !== '' && source !== undefined && failedUri !== photoUri;
   return (
     <Link href={{ pathname: '/recipes/[id]', params: { id } }} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={
-          favorite ? es.recipes.openFavoriteRecipe(title) : es.recipes.openRecipe(title)
-        }
-        className="gap-2 rounded-xl p-1.5 active:bg-muted web:hover:bg-muted"
+        accessibilityLabel={es.recipes.cardLabel(
+          favorite ? es.recipes.openFavoriteRecipe(title) : es.recipes.openRecipe(title),
+          details,
+        )}
+        // A light tint on hover and press keeps the gray details readable (AA).
+        className="gap-2 rounded-xl p-1.5 active:bg-muted/50 web:hover:bg-muted/50 web:focus-visible:ring-2 web:focus-visible:ring-primary"
       >
         <View className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted">
-          {photoUri === '' ? (
-            <PhotoPlaceholder id={id} />
-          ) : (
+          {showPhoto ? (
             <Image
               // While a web photo loads, the muted frame keeps its space.
-              source={source === '' ? undefined : { uri: source }}
+              source={source === '' || source === undefined ? undefined : { uri: source }}
               className="h-full w-full"
               resizeMode="cover"
+              onError={() => setFailedUri(photoUri)}
               accessibilityElementsHidden
               importantForAccessibility="no"
             />
+          ) : (
+            // No photo, or one that is missing or broken: never a blank tile.
+            <PhotoPlaceholder id={id} />
           )}
           {favorite ? (
             <View className="absolute right-2 top-2 rounded-full bg-background/90 p-1.5">
@@ -74,7 +82,7 @@ export function RecipeCard({ id, title, details, photoUri, favorite }: RecipeCar
             {title}
           </Text>
           {details === '' ? null : (
-            <Text size="sm" className="line-clamp-1 text-muted-foreground">
+            <Text size="sm" className="line-clamp-2 text-muted-foreground">
               {details}
             </Text>
           )}

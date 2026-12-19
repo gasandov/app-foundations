@@ -25,14 +25,15 @@
       --accent-foreground: 52 52 52;
       /* App tokens: the favorite heart, and the tiles of recipes without a photo
          (tomato, corn, avocado, chili, cacao, lime), drawn as a soft tint of
-         the color with an icon in the full color. */
+         the color with an icon in the full color. Light values are dark
+         enough for 3:1 icon contrast on their tile. */
       --favorite: 225 29 72;
-      --placeholder-1: 220 38 38;
-      --placeholder-2: 202 138 4;
-      --placeholder-3: 101 163 13;
-      --placeholder-4: 234 88 12;
-      --placeholder-5: 161 98 7;
-      --placeholder-6: 13 148 136;
+      --placeholder-1: 185 28 28;
+      --placeholder-2: 161 98 7;
+      --placeholder-3: 77 124 15;
+      --placeholder-4: 194 65 12;
+      --placeholder-5: 133 77 14;
+      --placeholder-6: 15 118 110;
     }
 
     @variant dark {
