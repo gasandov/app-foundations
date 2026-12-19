@@ -1,0 +1,58 @@
+import { fitWithin, keptPhotoKey, needsKeeping, photoToDelete } from '../photo-files';
+
+describe('fitWithin', () => {
+  it('shrinks a landscape photo to the longest side', () => {
+    expect(fitWithin(4032, 3024, 1600)).toEqual({ width: 1600, height: 1200 });
+  });
+
+  it('shrinks a portrait photo to the longest side', () => {
+    expect(fitWithin(3024, 4032, 1600)).toEqual({ width: 1200, height: 1600 });
+  });
+
+  it('keeps a photo that already fits', () => {
+    expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
+  });
+
+  it('never returns a side of zero', () => {
+    expect(fitWithin(10000, 1, 1600)).toEqual({ width: 1600, height: 1 });
+  });
+});
+
+describe('keptPhotoKey', () => {
+  it('reads the key of a kept photo', () => {
+    expect(keptPhotoKey('photo:3f2b.jpg')).toBe('3f2b.jpg');
+  });
+
+  it('rejects other URIs and an empty key', () => {
+    expect(keptPhotoKey('photo:')).toBeUndefined();
+    expect(keptPhotoKey('file:///cache/ImagePicker/3f2b.jpg')).toBeUndefined();
+    expect(keptPhotoKey('blob:http://localhost/3f2b')).toBeUndefined();
+    expect(keptPhotoKey('')).toBeUndefined();
+  });
+});
+
+describe('needsKeeping', () => {
+  it('keeps photos just picked', () => {
+    expect(needsKeeping('file:///cache/ImagePicker/3f2b.jpg')).toBe(true);
+    expect(needsKeeping('blob:http://localhost/3f2b')).toBe(true);
+  });
+
+  it('leaves kept photos, no photo and web links as they are', () => {
+    expect(needsKeeping('photo:3f2b.jpg')).toBe(false);
+    expect(needsKeeping('')).toBe(false);
+    expect(needsKeeping('https://example.com/tacos.jpg')).toBe(false);
+  });
+});
+
+describe('photoToDelete', () => {
+  it('deletes a kept photo that was replaced or removed', () => {
+    expect(photoToDelete('photo:old.jpg', 'photo:new.jpg')).toBe('photo:old.jpg');
+    expect(photoToDelete('photo:old.jpg', '')).toBe('photo:old.jpg');
+  });
+
+  it('deletes nothing when the photo stays or was never kept', () => {
+    expect(photoToDelete('photo:same.jpg', 'photo:same.jpg')).toBeUndefined();
+    expect(photoToDelete('', 'photo:new.jpg')).toBeUndefined();
+    expect(photoToDelete('https://example.com/tacos.jpg', '')).toBeUndefined();
+  });
+});

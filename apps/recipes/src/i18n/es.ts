@@ -48,6 +48,7 @@ export const es = {
   },
   recipeDetail: {
     notFound: 'No encontramos esta receta. Es posible que se haya eliminado.',
+    photo: (title: string) => `Foto de «${title}»`,
     servings: 'Porciones',
     fewerServings: 'Menos porciones',
     moreServings: 'Más porciones',
@@ -100,6 +101,17 @@ export const es = {
     addStep: 'Agregar paso',
     removeStep: (position: number) => `Quitar paso ${position}`,
     remove: 'Quitar',
+    photo: 'Foto',
+    photoPreview: 'Foto de la receta',
+    takePhoto: 'Tomar foto',
+    choosePhoto: 'Elegir foto',
+    changePhoto: 'Cambiar foto',
+    removePhoto: 'Quitar foto',
+    cameraDenied:
+      'Para tomar fotos, permite el acceso a la cámara en la configuración de tu dispositivo.',
+    photoFailed: 'No se pudo cargar la foto. Intenta de nuevo.',
+    saving: 'Guardando…',
+    photoSaveFailed: 'No se pudo guardar la foto. Intenta de nuevo o quítala.',
     fixErrors: 'Revisa los campos marcados.',
     errors: {
       title: 'Escribe el nombre de la receta.',

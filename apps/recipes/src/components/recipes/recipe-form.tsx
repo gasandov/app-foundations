@@ -1,14 +1,16 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { FieldError, FormField } from '@/components/recipes/form-field';
 import { IngredientRow } from '@/components/recipes/ingredient-row';
+import { PhotoPicker } from '@/components/recipes/photo-picker';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
 import { removeAt, replaceAt } from '@/lib/list-edit';
+import { keepPhoto, releasePickedPhoto, removePhoto } from '@/lib/photo-storage';
 import {
   emptyIngredient,
   parseDraft,
@@ -46,6 +48,7 @@ function useRowKeys(initialCount: number) {
 export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [triedToSave, setTriedToSave] = useState(false);
+  const [photoError, setPhotoError] = useState<string | undefined>();
   const result = useMemo(() => parseDraft(draft), [draft]);
   const showErrors = triedToSave && !result.ok;
   const errors = showErrors ? result.errors : NO_ERRORS;
@@ -58,21 +61,62 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
     setDraft((current) => ({ ...current, ...changes }));
   }
 
-  // Set once the recipe is handed over, so a double tap on Guardar can't save it twice.
-  const saved = useRef(false);
+  // Set while the photo is kept and after the recipe is handed over, so a
+  // double tap on Guardar can't save it twice. The state disables the buttons.
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  // Cleared when the form closes (Cancelar, back), so a slow photo save can't
+  // save the recipe after the user has left.
+  const open = useRef(true);
+  const pickedPhoto = useRef(draft.photoUri);
+  useEffect(() => {
+    pickedPhoto.current = draft.photoUri;
+  }, [draft.photoUri]);
+  useEffect(
+    () => () => {
+      open.current = false;
+      releasePickedPhoto(pickedPhoto.current);
+    },
+    [],
+  );
 
-  function save() {
-    if (saved.current) {
+  async function save() {
+    if (savingRef.current) {
       return;
     }
     setTriedToSave(true);
-    if (result.ok) {
-      saved.current = true;
-      onSave(result.input);
-    } else if (Object.keys(result.errors.fields).length > 0) {
-      // Recipe field errors sit at the top of the form, out of view from the Save button.
-      scrollView.current?.scrollTo({ y: 0, animated: true });
+    if (!result.ok) {
+      if (Object.keys(result.errors.fields).length > 0) {
+        // Recipe field errors sit at the top of the form, out of view from the Save button.
+        scrollView.current?.scrollTo({ y: 0, animated: true });
+      }
+      return;
     }
+    savingRef.current = true;
+    setSaving(true);
+    setPhotoError(undefined);
+    let photoUri: string;
+    try {
+      // A photo just picked is only in a temporary place until it is kept.
+      photoUri = await keepPhoto(result.input.photoUri ?? '');
+    } catch {
+      if (open.current) {
+        savingRef.current = false;
+        setSaving(false);
+        setPhotoError(form.photoSaveFailed);
+      }
+      return;
+    }
+    if (open.current) {
+      onSave({ ...result.input, photoUri });
+    } else if (photoUri !== result.input.photoUri) {
+      removePhoto(photoUri); // Kept for a recipe that was never saved.
+    }
+  }
+
+  function cancel() {
+    open.current = false;
+    onCancel();
   }
 
   return (
@@ -147,6 +191,15 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
         />
       </VStack>
 
+      <PhotoPicker
+        uri={draft.photoUri}
+        onChange={(photoUri) => {
+          releasePickedPhoto(draft.photoUri);
+          setPhotoError(undefined);
+          update({ photoUri });
+        }}
+      />
+
       <VStack space="md">
         <Heading size="lg">{form.ingredients}</Heading>
         {draft.ingredients.map((row, index) => (
@@ -212,13 +265,13 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
       </VStack>
 
       <VStack space="sm">
-        <FieldError message={showErrors ? form.fixErrors : undefined} />
+        <FieldError message={showErrors ? form.fixErrors : photoError} />
         <HStack space="md" className="justify-end">
-          <Button variant="outline" className="min-h-11" onPress={onCancel}>
+          <Button variant="outline" className="min-h-11" isDisabled={saving} onPress={cancel}>
             <ButtonText>{form.cancel}</ButtonText>
           </Button>
-          <Button className="min-h-11" onPress={save}>
-            <ButtonText>{form.save}</ButtonText>
+          <Button className="min-h-11" isDisabled={saving} onPress={() => void save()}>
+            <ButtonText>{saving ? form.saving : form.save}</ButtonText>
           </Button>
         </HStack>
       </VStack>

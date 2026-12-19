@@ -1,0 +1,26 @@
+import { Image } from 'react-native';
+
+import { usePhotoSource } from '@/hooks/use-photo-source';
+
+type RecipePhotoProps = Readonly<{
+  /** A saved or just-picked photo URI; nothing is drawn for ''. */
+  uri: string;
+  label: string;
+}>;
+
+/** A recipe photo at 4:3, as wide as its container. */
+export function RecipePhoto({ uri, label }: RecipePhotoProps) {
+  const source = usePhotoSource(uri);
+  if (uri === '') {
+    return null;
+  }
+  return (
+    <Image
+      // While a web photo loads, keep its space so the page doesn't jump.
+      source={source === '' ? undefined : { uri: source }}
+      className="aspect-[4/3] w-full rounded-lg bg-muted"
+      resizeMode="cover"
+      accessibilityLabel={label}
+    />
+  );
+}

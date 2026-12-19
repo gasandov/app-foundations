@@ -31,6 +31,8 @@ export type RecipeDraft = Readonly<{
   prepMinutes: string;
   cookMinutes: string;
   sourceUrl: string;
+  /** The saved photo, a photo just picked (not yet kept), or '' for none. */
+  photoUri: string;
   ingredients: readonly IngredientDraft[];
   steps: readonly string[];
 }>;
@@ -64,6 +66,7 @@ export function emptyDraft(): RecipeDraft {
     prepMinutes: '',
     cookMinutes: '',
     sourceUrl: '',
+    photoUri: '',
     ingredients: [emptyIngredient],
     steps: [''],
   };
@@ -96,6 +99,7 @@ export function draftFromRecipe(recipe: Recipe): RecipeDraft {
     prepMinutes: minutesText(recipe.prepMinutes),
     cookMinutes: minutesText(recipe.cookMinutes),
     sourceUrl: recipe.sourceUrl,
+    photoUri: recipe.photoUri,
     ingredients:
       recipe.ingredients.length > 0
         ? recipe.ingredients.map((line) => ({
@@ -211,6 +215,7 @@ export function parseDraft(draft: RecipeDraft): ParseResult {
       prepMinutes,
       cookMinutes,
       sourceUrl,
+      photoUri: draft.photoUri,
       ingredients,
       steps: draft.steps.map((step) => step.trim()).filter((step) => step !== ''),
     },
@@ -218,9 +223,9 @@ export function parseDraft(draft: RecipeDraft): ParseResult {
 }
 
 /**
- * The form doesn't edit the photo or where the recipe came from, so an edit
- * keeps the saved values instead of resetting them.
+ * The form doesn't edit where the recipe came from, so an edit keeps the
+ * saved value instead of resetting it.
  */
 export function keepSavedFields(input: RecipeInput, saved: Recipe): RecipeInput {
-  return { ...input, photoUri: saved.photoUri, sourceType: saved.sourceType };
+  return { ...input, sourceType: saved.sourceType };
 }
