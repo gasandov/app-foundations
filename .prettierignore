@@ -4,5 +4,4 @@ pnpm-lock.yaml
 dist
 docs
 *.md
-apps/*/src/components/ui
 apps/*/uniwind-types.d.ts

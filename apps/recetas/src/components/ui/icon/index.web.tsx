@@ -1,8 +1,6 @@
 import React from 'react';
-import { createIcon } from '@gluestack-ui/core/icon/creator';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { PrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
+import { createIcon, PrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
+import { tva, VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
 export const UIIcon = createIcon({
   Root: PrimitiveIcon,
@@ -22,14 +20,15 @@ const iconStyle = tva({
   },
 });
 
-export const Icon = React.forwardRef<
-  React.ComponentRef<typeof UIIcon>,
+type IIconProps = Readonly<
   React.ComponentPropsWithoutRef<typeof UIIcon> &
-    VariantProps<typeof iconStyle> & {
-      height?: number | string;
-      width?: number | string;
-    }
->(function Icon({ size = 'md', className, ...props }, ref) {
+    VariantProps<typeof iconStyle> & { height?: number | string; width?: number | string }
+>;
+
+export const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIconProps>(function Icon(
+  { size = 'md', className, ...props },
+  ref,
+) {
   if (typeof size === 'number') {
     return (
       <UIIcon
@@ -70,14 +69,10 @@ const accessClassName = (style: any) => {
 
 const createIconUI = ({ ...props }: ParameterTypes) => {
   const NewUIIcon = createIcon({ Root: Svg, ...props });
-  return React.forwardRef<
-    React.ComponentRef<typeof UIIcon>,
-    React.ComponentPropsWithoutRef<typeof UIIcon> &
-      VariantProps<typeof iconStyle> & {
-        height?: number | string;
-        width?: number | string;
-      }
-  >(function UIIcon({ className, ...inComingprops }, ref) {
+  return React.forwardRef<React.ComponentRef<typeof UIIcon>, IIconProps>(function UIIcon(
+    { className, ...inComingprops },
+    ref,
+  ) {
     const calculateClassName = React.useMemo(() => {
       return className === undefined ? accessClassName(inComingprops?.style) : className;
     }, [className, inComingprops?.style]);

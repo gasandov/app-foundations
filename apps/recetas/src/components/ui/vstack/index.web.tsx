@@ -3,7 +3,7 @@ import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
 import { vstackStyle } from './styles';
 
-type IVStackProps = React.ComponentProps<'div'> & VariantProps<typeof vstackStyle>;
+type IVStackProps = Readonly<React.ComponentProps<'div'> & VariantProps<typeof vstackStyle>>;
 
 const VStack = React.forwardRef<React.ComponentRef<'div'>, IVStackProps>(function VStack(
   { className, space, reversed, ...props },
@@ -13,7 +13,7 @@ const VStack = React.forwardRef<React.ComponentRef<'div'>, IVStackProps>(functio
     <div
       className={vstackStyle({
         space,
-        reversed: reversed as boolean,
+        reversed,
         class: className,
       })}
       {...props}

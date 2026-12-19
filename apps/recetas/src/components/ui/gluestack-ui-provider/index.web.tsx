@@ -13,8 +13,8 @@ export function GluestackUIProvider({
   mode = 'dark',
   ...props
 }: {
-  mode?: ModeType;
-  children?: React.ReactNode;
+  readonly mode?: ModeType;
+  readonly children?: React.ReactNode;
 }) {
   const handleMediaQuery = React.useCallback((e: MediaQueryListEvent) => {
     const resolvedMode = e.matches ? 'dark' : 'light';
