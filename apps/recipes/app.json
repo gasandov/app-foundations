@@ -36,7 +36,15 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Recetas usa tus fotos para agregar una imagen a tus recetas.",
+          "cameraPermission": "Recetas usa la cámara para tomar fotos de tus recetas.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -24,7 +24,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 
 | Screen | Main actions |
 |---|---|
-| **Recetas** | List, search, filters (Cocina, Ingrediente, Tiempo, Favoritas), add button |
+| **Recetas** | Two-column photo grid (name below each photo), search, filters (Cocina, Ingrediente, Tiempo, Favoritas), add button |
 | **Detalle de receta** | Ingredients scaled to chosen servings (selector "Porciones"), steps, favorite, edit, delete, add to menu |
 | **Nueva receta / Editar receta** | Title, cuisine, course, base servings, ingredients (quantity, unit, name, note), steps, photo, source link |
 | **Favoritas** | Favorite recipes |
@@ -37,7 +37,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 ## Data
 **Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives on the device in a TinyBase store (expo-sqlite on phones, browser storage on web, [0009](../decisions/0009-tinybase-sync.md)) and the app works fully without an account. Every record has a client-generated UUID. On first sign-in, local data is merged into the user's sync room on Cloudflare Durable Objects.
 
-- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (local file on device; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
+- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (one per recipe; local file on device, IndexedDB on web, at most 1600 px; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
 - **ingredient**: canonical name, store section; used to merge the grocery list and power the ingredient filter.
 - **favorite**: user_id, recipe_id.
@@ -91,7 +91,7 @@ Each task is one PR. The app works offline throughout, since all data is on the 
 - [x] **2. Data store.** TinyBase store and schema for recipes, recipe ingredients, ingredients, favorites, menus, menu items and grocery items; persisted with expo-sqlite on phones and browser storage on web; UUID helper; a few sample recipes on first launch. *Tests:* schema, create/read/update/delete helpers.
 - [x] **3. Scaling and units logic.** Pure functions: scale quantities by servings, skip "al gusto" lines, convert g↔kg and ml↔l, keep tazas/cucharadas, round per unit. *Tests:* the 500 g → 4 servings → 1 kg for 8 example, rounding, eggs/pieces, mixed units.
 - [x] **4. Recipe list and detail.** Recetas list with search by name; Detalle de receta with "Porciones" selector showing scaled ingredients and steps. *Manual check:* list, open, change servings.
-- [x] **5. Create, edit and delete recipes.** Nueva receta / Editar receta form: title, cuisine, course, base servings, times, ingredient rows (quantity, unit, name, note, "al gusto"), steps, photo from camera or gallery (stored on device), source link; delete with confirmation. *Tests:* form validation. *Status:* done except the photo picker, which comes in its own PR (needs `expo-image-picker`, owner to approve).
+- [x] **5. Create, edit and delete recipes.** Nueva receta / Editar receta form: title, cuisine, course, base servings, times, ingredient rows (quantity, unit, name, note, "al gusto"), steps, photo from camera or gallery (stored on device), source link; delete with confirmation. *Tests:* form validation. *Status:* done; photos per [0013](../decisions/0013-recipe-photos.md).
 - [ ] **6. Filters and favorites.** Filters by cocina, ingrediente, tiempo, tipo de plato and favoritas; favorite toggle; Favoritas list. *Tests:* filter logic.
 - [ ] **7. Weekly menu.** Menú semanal: week view, comida by default with desayuno/cena switchable in Ajustes; add a recipe with servings and course (plato fuerte, guarnición, postre…); move and remove dishes; change week. *Manual check:* plan a full week.
 - [ ] **8. Grocery list logic.** Build the list from the week's menu: scale each dish, merge the same ingredient, add compatible units, list incompatible ones separately, group by store section; keep ticked items and extras when the menu changes. *Tests:* merging, units, regeneration.

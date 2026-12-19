@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { RecipePhoto } from '@/components/recipes/recipe-photo';
 import { ServingsStepper } from '@/components/recipes/servings-stepper';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
@@ -12,6 +13,7 @@ import { VStack } from '@/components/ui/vstack';
 import { useGoBack } from '@/hooks/use-go-back';
 import { es } from '@/i18n/es';
 import { ingredientText } from '@/lib/ingredient-text';
+import { removePhoto } from '@/lib/photo-storage';
 import { recipeDetails } from '@/lib/recipe-details';
 import { scaleIngredients } from '@/lib/scaling';
 import { stepServings } from '@/lib/servings';
@@ -56,6 +58,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-6 p-6">
       <Stack.Screen options={{ title: recipe.title }} />
+      <RecipePhoto uri={recipe.photoUri} label={es.recipeDetail.photo(recipe.title)} />
       <VStack space="xs">
         <Heading size="2xl" accessibilityRole="header">
           {recipe.title}
@@ -100,6 +103,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
           // Leave first, so the screen doesn't flash "not found" for the deleted recipe.
           goBack();
           deleteRecipe(store, recipe.id);
+          removePhoto(recipe.photoUri);
         }}
       />
 

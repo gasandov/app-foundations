@@ -62,6 +62,7 @@ describe('parseDraft', () => {
         prepMinutes: 10,
         cookMinutes: null,
         sourceUrl: 'https://example.com/sopa',
+        photoUri: '',
         ingredients: [
           { quantity: 1.5, unit: 'cup', ingredientName: 'caldo', note: 'caliente', scalable: true },
           { quantity: null, unit: null, ingredientName: 'sal', note: '', scalable: false },
@@ -181,6 +182,7 @@ describe('draftFromRecipe', () => {
       prepMinutes: '10',
       cookMinutes: '',
       sourceUrl: '',
+      photoUri: '',
       ingredients: [
         { quantity: '1 ½', unit: 'cup', name: 'arroz', note: '', toTaste: false },
         { quantity: '', unit: null, name: 'sal', note: '', toTaste: true },
@@ -231,15 +233,28 @@ describe('draftFromRecipe', () => {
     expect(result.ok && result.input.ingredients).toEqual([third]);
   });
 
-  it('keeps the saved photo and source type when the edit is saved', () => {
-    const saved: Recipe = { ...recipe, photoUri: 'file:///arroz.jpg', sourceType: 'instagram' };
+  it('keeps the saved photo when the form leaves it alone', () => {
+    const saved: Recipe = { ...recipe, photoUri: 'file:///arroz.jpg' };
+    const result = parseDraft(draftFromRecipe(saved));
+    expect(result.ok && result.input.photoUri).toBe('file:///arroz.jpg');
+  });
+
+  it('saves a removed or changed photo', () => {
+    const saved: Recipe = { ...recipe, photoUri: 'file:///arroz.jpg' };
+    const removed = parseDraft({ ...draftFromRecipe(saved), photoUri: '' });
+    expect(removed.ok && removed.input.photoUri).toBe('');
+    const changed = parseDraft({ ...draftFromRecipe(saved), photoUri: 'file:///nueva.jpg' });
+    expect(changed.ok && changed.input.photoUri).toBe('file:///nueva.jpg');
+  });
+
+  it('keeps the saved source type when the edit is saved', () => {
+    const saved: Recipe = { ...recipe, sourceType: 'instagram' };
     const result = parseDraft(draftFromRecipe(saved));
     if (!result.ok) {
       throw new Error('expected the draft to parse');
     }
     expect(keepSavedFields(result.input, saved)).toEqual({
       ...result.input,
-      photoUri: 'file:///arroz.jpg',
       sourceType: 'instagram',
     });
   });

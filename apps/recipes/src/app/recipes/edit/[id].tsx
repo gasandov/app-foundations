@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { useGoBack } from '@/hooks/use-go-back';
 import { es } from '@/i18n/es';
+import { removePhoto } from '@/lib/photo-storage';
 import { draftFromRecipe, keepSavedFields } from '@/lib/recipe-draft';
 import { getRecipe, updateRecipe } from '@/store/recipes';
 import { useAppStore } from '@/store/store-provider';
@@ -32,6 +33,9 @@ export default function EditRecipeScreen() {
       onCancel={goBack}
       onSave={(input) => {
         updateRecipe(store, saved.id, keepSavedFields(input, saved));
+        if (input.photoUri !== saved.photoUri) {
+          removePhoto(saved.photoUri);
+        }
         goBack();
       }}
     />

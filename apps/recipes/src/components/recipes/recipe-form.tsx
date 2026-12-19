@@ -3,12 +3,14 @@ import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { FieldError, FormField } from '@/components/recipes/form-field';
 import { IngredientRow } from '@/components/recipes/ingredient-row';
+import { PhotoPicker } from '@/components/recipes/photo-picker';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
 import { es } from '@/i18n/es';
 import { removeAt, replaceAt } from '@/lib/list-edit';
+import { keepPhoto } from '@/lib/photo-storage';
 import {
   emptyIngredient,
   parseDraft,
@@ -46,6 +48,7 @@ function useRowKeys(initialCount: number) {
 export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [triedToSave, setTriedToSave] = useState(false);
+  const [photoError, setPhotoError] = useState<string | undefined>();
   const result = useMemo(() => parseDraft(draft), [draft]);
   const showErrors = triedToSave && !result.ok;
   const errors = showErrors ? result.errors : NO_ERRORS;
@@ -58,17 +61,26 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
     setDraft((current) => ({ ...current, ...changes }));
   }
 
-  // Set once the recipe is handed over, so a double tap on Guardar can't save it twice.
-  const saved = useRef(false);
+  // Set while the photo is kept and after the recipe is handed over, so a
+  // double tap on Guardar can't save it twice.
+  const saving = useRef(false);
 
-  function save() {
-    if (saved.current) {
+  async function save() {
+    if (saving.current) {
       return;
     }
     setTriedToSave(true);
     if (result.ok) {
-      saved.current = true;
-      onSave(result.input);
+      saving.current = true;
+      setPhotoError(undefined);
+      try {
+        // A photo just picked is only in a temporary place until it is kept.
+        const photoUri = await keepPhoto(result.input.photoUri ?? '');
+        onSave({ ...result.input, photoUri });
+      } catch {
+        saving.current = false;
+        setPhotoError(form.photoSaveFailed);
+      }
     } else if (Object.keys(result.errors.fields).length > 0) {
       // Recipe field errors sit at the top of the form, out of view from the Save button.
       scrollView.current?.scrollTo({ y: 0, animated: true });
@@ -147,6 +159,15 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
         />
       </VStack>
 
+      <PhotoPicker
+        uri={draft.photoUri}
+        error={photoError}
+        onChange={(photoUri) => {
+          setPhotoError(undefined);
+          update({ photoUri });
+        }}
+      />
+
       <VStack space="md">
         <Heading size="lg" accessibilityRole="header">
           {form.ingredients}
@@ -216,12 +237,12 @@ export function RecipeForm({ initialDraft, onSave, onCancel }: RecipeFormProps) 
       </VStack>
 
       <VStack space="sm">
-        <FieldError message={showErrors ? form.fixErrors : undefined} />
+        <FieldError message={showErrors ? form.fixErrors : photoError} />
         <HStack space="md" className="justify-end">
           <Button variant="outline" className="min-h-11" onPress={onCancel}>
             <ButtonText>{form.cancel}</ButtonText>
           </Button>
-          <Button className="min-h-11" onPress={save}>
+          <Button className="min-h-11" onPress={() => void save()}>
             <ButtonText>{form.save}</ButtonText>
           </Button>
         </HStack>
