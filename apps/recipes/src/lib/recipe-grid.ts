@@ -14,17 +14,17 @@ export function gridColumns(width: number): number {
 }
 
 /**
- * Soft backgrounds for recipes without a photo, each paired with the color of
- * its icon. Warm food tones (tomato, corn, avocado, chili, cacao, lime) that
- * read on both the light and the dark theme.
+ * Theme classes for the tile of a recipe without a photo: a soft tint of one
+ * of the `placeholder-*` theme colors, with its icon in the full color. Whole
+ * class names, so Tailwind finds them in the source.
  */
 export const PLACEHOLDER_TINTS = [
-  { background: 'rgba(239, 68, 68, 0.16)', icon: '#dc2626' },
-  { background: 'rgba(234, 179, 8, 0.18)', icon: '#ca8a04' },
-  { background: 'rgba(132, 204, 22, 0.18)', icon: '#65a30d' },
-  { background: 'rgba(249, 115, 22, 0.16)', icon: '#ea580c' },
-  { background: 'rgba(168, 120, 84, 0.2)', icon: '#a16207' },
-  { background: 'rgba(20, 184, 166, 0.16)', icon: '#0d9488' },
+  { background: 'bg-placeholder-1/15', icon: 'accent-placeholder-1' },
+  { background: 'bg-placeholder-2/15', icon: 'accent-placeholder-2' },
+  { background: 'bg-placeholder-3/15', icon: 'accent-placeholder-3' },
+  { background: 'bg-placeholder-4/15', icon: 'accent-placeholder-4' },
+  { background: 'bg-placeholder-5/20', icon: 'accent-placeholder-5' },
+  { background: 'bg-placeholder-6/15', icon: 'accent-placeholder-6' },
 ] as const;
 
 export type PlaceholderTint = (typeof PLACEHOLDER_TINTS)[number];

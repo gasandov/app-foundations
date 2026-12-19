@@ -19,4 +19,28 @@ module.exports = defineConfig([
       'no-duplicate-case': 'error',
     },
   },
+  {
+    // Theme colors only (root CLAUDE.md, rule 10): colors come from theme
+    // tokens in src/global.css, used through classes such as `bg-primary`,
+    // `text-muted-foreground` or `accent-favorite` (for icon colors).
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/__tests__/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: 'Use a theme color class (e.g. bg-primary, accent-favorite), not a hex color.',
+        },
+        {
+          selector: 'Literal[value=/^(?:rgba?|hsla?)\\(/i]',
+          message: 'Use a theme color class (e.g. bg-primary, accent-favorite), not rgb()/hsl().',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/^(?:rgba?|hsla?)\\(/i]',
+          message: 'Use a theme color class (e.g. bg-primary, accent-favorite), not rgb()/hsl().',
+        },
+      ],
+    },
+  },
 ]);

@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { Image, View } from 'react-native';
 
 import { FavoriteIcon } from '@/components/recipes/favorite-icon';
+import { ThemedIonicons } from '@/components/themed-icon';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { usePhotoSource } from '@/hooks/use-photo-source';
@@ -23,14 +23,11 @@ type RecipeCardProps = Readonly<{
 function PhotoPlaceholder({ id }: Readonly<{ id: string }>) {
   const tint = placeholderTint(id);
   return (
-    <View
-      className="h-full w-full items-center justify-center"
-      style={{ backgroundColor: tint.background }}
-    >
-      <Ionicons
+    <View className={`h-full w-full items-center justify-center ${tint.background}`}>
+      <ThemedIonicons
         name="restaurant-outline"
         size={36}
-        color={tint.icon}
+        colorClassName={tint.icon}
         accessibilityElementsHidden
         importantForAccessibility="no"
       />
