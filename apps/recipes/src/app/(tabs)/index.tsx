@@ -79,9 +79,7 @@ export default function RecipesScreen() {
   const header = (
     <VStack space="md" className="px-6 pb-2 pt-6">
       <HStack space="md" className="items-center justify-between">
-        <Heading size="2xl" accessibilityRole="header">
-          {es.recipes.title}
-        </Heading>
+        <Heading size="2xl">{es.recipes.title}</Heading>
         <Link href="/recipes/new" asChild>
           <Button className="min-h-11">
             <ButtonText>{es.recipeActions.add}</ButtonText>

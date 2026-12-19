@@ -36,8 +36,8 @@ export function ServingsStepper({ servings, onChange }: ServingsStepperProps) {
         size="lg"
         bold
         className="min-w-8 text-center"
-        accessibilityLabel={es.recipeDetail.servingsValue(servings)}
-        accessibilityLiveRegion="polite"
+        aria-label={es.recipeDetail.servingsValue(servings)}
+        aria-live="polite"
       >
         {servings}
       </Text>

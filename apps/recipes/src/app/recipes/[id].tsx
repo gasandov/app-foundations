@@ -58,9 +58,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-6 p-6">
       <Stack.Screen options={{ title: recipe.title }} />
       <VStack space="xs">
-        <Heading size="2xl" accessibilityRole="header">
-          {recipe.title}
-        </Heading>
+        <Heading size="2xl">{recipe.title}</Heading>
         {details === '' ? null : <Text className="text-muted-foreground">{details}</Text>}
         {recipe.description === '' ? null : <Text>{recipe.description}</Text>}
       </VStack>
@@ -109,9 +107,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
       <ServingsStepper servings={servings} onChange={setServings} />
 
       <VStack space="sm">
-        <Heading size="lg" accessibilityRole="header">
-          {es.recipeDetail.ingredients}
-        </Heading>
+        <Heading size="lg">{es.recipeDetail.ingredients}</Heading>
         {ingredients.map((line, index) => (
           <HStack key={`${index}-${line.ingredientName}`} space="xs" className="flex-wrap">
             <Text>{es.recipeDetail.ingredientLine(ingredientText(line))}</Text>
@@ -125,9 +121,7 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
       </VStack>
 
       <VStack space="sm">
-        <Heading size="lg" accessibilityRole="header">
-          {es.recipeDetail.steps}
-        </Heading>
+        <Heading size="lg">{es.recipeDetail.steps}</Heading>
         {recipe.steps.map((step, index) => (
           <VStack key={`${index}-${step}`} space="xs">
             <Text bold>{es.recipeDetail.stepNumber(index + 1)}</Text>
