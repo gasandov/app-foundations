@@ -10,5 +10,7 @@ Report, ordered by severity, with file:line for each:
 2. Security issues: secrets or keys in code, unsafe input handling, over-broad permissions.
 3. Rule breaks from the root `CLAUDE.md`: non-English code/comments, hard-coded user-facing text, a new paid service or library that has no decision record in `docs/decisions/`.
 4. Missing tests for new logic.
+5. Type assertions (`as T`, non-null `!`) that a narrowing, type guard or better type could replace.
+6. PR size: say so if the diff touches more than 40 files.
 
 Do not edit files. Keep each finding to one or two sentences with a suggested fix. If there is nothing worth reporting, say so.

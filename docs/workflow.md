@@ -15,7 +15,8 @@ New app: run the `new-app` skill first, which creates `apps/<name>/` with its ow
 
 ## Branches and PRs
 - Branch names: `feat/<app>/<short-name>`, `fix/<app>/<short-name>`, `kit/<short-name>` for kit changes.
-- One PR per task. PRs target `main`; `main` is protected (no direct pushes, no force pushes).
+- One PR per task, at most 40 changed files (split into stacked PRs if needed). PRs target `main`; `main` is protected (no direct pushes, no force pushes).
+- Before pushing, the Husky hooks must pass: `pnpm check` runs everything CI runs.
 - The owner reviews and merges.
 
 ## Decisions

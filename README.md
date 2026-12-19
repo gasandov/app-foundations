@@ -1,4 +1,4 @@
-# app-foundations
+# apps
 
 A monorepo with a reusable development kit and the apps built on it.
 
