@@ -1,7 +1,7 @@
 # Recipes app — v1 spec
 
 - **Status:** Approved
-- **Owner approval:** 2026-12-18 (PRs 2 and 3 merged)
+- **Owner approval:** 2026-12-18 (PRs 2 and 3 merged). Voice dictation added 2026-12-19, its open decisions pending.
 
 ## Goal
 Let one person (later, many) keep their recipes in one place, plan the week's meals in a few taps, and walk into the store with a complete grocery list. An AI agent, CHEF, can suggest a full week on demand, and recipes can be imported from Instagram and Facebook posts.
@@ -18,6 +18,7 @@ Let one person (later, many) keep their recipes in one place, plan the week's me
 - As a user, I can ask CHEF to generate a weekly menu, review it, swap dishes, and save it.
 - As a user, I can ask CHEF any cooking question.
 - As a user, I can share an Instagram or Facebook link together with the caption text, a screenshot, or the saved video, and get a draft recipe to review, or be told to enter it by hand.
+- As a user, I can dictate a recipe aloud instead of typing it, and get a draft recipe to review and correct before it is saved (owner, 2026-12-19).
 
 ## Screens and flows
 Spanish titles as they will appear (final wording reviewed by `spanish-ui-checker`).
@@ -32,19 +33,20 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 | **Lista de compras** | Ingredients for the week, grouped by store section, with totals; tick off; add extra items |
 | **CHEF** | Chat with CHEF; generate a week with preferences (cuisines, days, servings, restrictions) |
 | **Importar receta** | Share or paste a link, then add the caption text, a screenshot or the saved video; draft for review or "Captura la receta manualmente" |
+| **Dictar receta** | Opened from "Dictar receta" on Nueva receta. Record button with timer and "Detener"; then "Creando tu receta…"; then the same draft review as Importar receta ("Revisa tu receta"), with "Guardar" and "Descartar". If nothing usable comes out: "No entendimos la receta. Intenta de nuevo o captúrala manualmente" |
 | **Ajustes** | Preferences, CHEF model switch, and an optional "Sincronizar entre dispositivos" section to sign in with Google (Apple later) or sign out |
 
 ## Data
 **Local-first** ([0008](../decisions/0008-local-first-optional-sign-in.md)): all data lives on the device in a TinyBase store (expo-sqlite on phones, browser storage on web, [0009](../decisions/0009-tinybase-sync.md)) and the app works fully without an account. Every record has a client-generated UUID. On first sign-in, local data is merged into the user's sync room on Cloudflare Durable Objects.
 
-- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (one per recipe; local file on device, IndexedDB on web, at most 1600 px; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook), created_at, updated_at.
+- **recipe**: id, user_id, title, description, cuisine, course, base_servings, prep_minutes, cook_minutes, steps (ordered list), photo (one per recipe; local file on device, IndexedDB on web, at most 1600 px; uploaded to R2 only when sync is on), source_url, source_type (manual | instagram | facebook | voice), created_at, updated_at.
 - **recipe_ingredient**: recipe_id, position, quantity (nullable), unit, ingredient_name, note, scalable (false for "al gusto").
 - **ingredient**: canonical name, store section; used to merge the grocery list and power the ingredient filter.
 - **favorite**: user_id, recipe_id.
 - **menu**: id, user_id, week_start (date), generated_by (user | chef).
 - **menu_item**: menu_id, day, meal, course, recipe_id, servings.
 - **grocery_item**: menu_id, ingredient, total_quantity, unit, checked, extra (true for items added by hand).
-- **import_job**: id, user_id, url, input_type (text | image | video), status, result recipe_id, error. Uploaded screenshots and videos are stored in R2 temporarily and deleted after the import finishes.
+- **import_job**: id, user_id, url (empty for dictation), input_type (text | image | video | voice), status, result recipe_id, error. Uploaded screenshots, videos and voice recordings are stored in R2 temporarily and deleted after the import finishes.
 
 ## Rules and edge cases
 - **Scaling:** factor = chosen servings ÷ base servings (e.g. 500 g pasta makes 4; 8 servings → 1 kg). Non-scalable lines ("sal al gusto") are shown unchanged. Results are rounded to sensible steps per unit (e.g. grams to 5 g, eggs and pieces to whole or half units).
@@ -52,6 +54,7 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Grocery list:** regenerated when the menu changes; ticked items and extras are kept.
 - **CHEF:** suggests a menu using saved recipes first, then new ones; new recipes are saved only if the user accepts them. CHEF answers in Spanish. Daily usage limit per user to control cost. CHEF talks to models through one provider interface with two implementations, Claude Haiku 5.5 and Cloudflare Workers AI, selectable in settings ([0006](../decisions/0006-chef-ai-providers.md)).
 - **Import (assisted, [0007](../decisions/0007-assisted-import.md)):** the app never scrapes Instagram or Facebook. The user provides the link plus one of: caption text (pasted), a screenshot (read by the AI model's vision), or the saved video (audio transcribed). Video audio is transcribed with Cloudflare Workers AI Whisper (free daily allowance, about 240 audio minutes a day). The AI turns it into ingredients and steps. If nothing usable comes out, show "Captura la receta manualmente". The draft is always reviewed by the user before saving.
+- **Voice dictation:** reuses the import pipeline instead of adding new services. The user records the recipe in one go; the audio is transcribed with Workers AI Whisper (0007), and the transcript goes to the same CHEF provider interface (0006) that turns caption text into ingredients, quantities, units, steps, servings and times. The result is always a **draft**: nothing is saved until the user taps "Guardar" on the review screen, where every field can be edited. Fields the user did not mention (e.g. servings, cuisine) stay empty and are highlighted for the user to fill in. Quantities said in words ("medio kilo", "dos tazas") become numbers and unit codes (0012). The recording is deleted after transcription. Dictation counts toward the same per-device daily limit as import and CHEF for guests, with the same Turnstile check. Needs microphone permission; if it is denied, explain why it is needed and offer to type the recipe instead. Needs a connection (v1 is online only).
 - **Empty states:** no recipes, empty menu, empty grocery list, CHEF unavailable or daily limit reached, import failed.
 - **Offline:** online only for v1, except the grocery list, which stays viewable offline.
 - **Language and units:** Mexican Spanish (e.g. "jitomate", "comida"). Grams and millilitres are the main units; tazas and cucharadas are kept when a recipe uses them.
@@ -60,7 +63,12 @@ Spanish titles as they will appear (final wording reviewed by `spanish-ui-checke
 - **Sync:** when signed in, TinyBase syncs changes in the background through a Cloudflare Durable Object for that user; TinyBase's CRDT resolves conflicts. Signing out keeps the local data.
 
 ## Open decisions
-None. Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription, TinyBase with Durable Objects for storage and sync (0009).
+Voice dictation (added 2026-12-19, waiting on the owner):
+1. **Milestone.** (a) Milestone 4, with assisted import, since it reuses its transcription, extraction and draft review (recommended); (b) milestone 2, with CHEF; (c) its own milestone after 4.
+2. **Speech to text.** (a) Record, then transcribe in the cloud with Workers AI Whisper: one path on phones and web, already approved, free within the shared daily allowance (recommended); (b) on-device recognition (e.g. `expo-speech-recognition`): live text while speaking and no allowance used, but a new library and patchy web support (no Firefox); (c) both: on-device where available, Whisper as fallback.
+3. **Maximum recording length.** (a) 3 minutes; (b) 5 minutes (recommended: enough for a typical recipe, about 48 dictations a day within Whisper's ~240 free minutes); (c) 10 minutes.
+
+Earlier decisions: none open. Decided on 2026-12-18: sign-in (0005), local-first (0008), AI features open to guests with daily limits, CHEF's AI providers (0006), import approach (0007), Mexican Spanish and units, comida as default meal, online only with offline grocery list, Workers AI Whisper for transcription, TinyBase with Durable Objects for storage and sync (0009).
 
 ## Out of scope
 Nutrition facts, sharing recipes between users, store price lookup or online ordering, any language other than Spanish, publishing to app stores (optional, later).
@@ -69,7 +77,7 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 1. Core app, on-device only with no account: recipes, filters, favorites, scaling, weekly menu, grocery list.
 2. CHEF agent with the provider switch.
 3. Optional sign-in (Google) and sync across devices.
-4. Assisted import from Instagram and Facebook.
+4. Assisted import from Instagram and Facebook. (Voice dictation goes here if the owner picks option 1a above.)
 5. Later: the Recipes app as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
 6. Later: Sign in with Apple, once the Apple Developer membership exists.
 
