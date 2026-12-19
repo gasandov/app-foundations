@@ -1,7 +1,9 @@
 import type { UnitCode } from '@/lib/units';
 import { newId } from '@/lib/uuid';
 
-import type { AppStore } from './create-store';
+import type { Table } from 'tinybase/with-schemas';
+
+import type { AppSchemas, AppStore } from './create-store';
 
 export type SourceType = 'manual' | 'instagram' | 'facebook';
 
@@ -162,14 +164,23 @@ export function addRecipe(store: AppStore, input: RecipeInput, deps: Deps = defa
   return id;
 }
 
-/** Reads a recipe with its ingredients and steps in order, or undefined. */
-export function getRecipe(store: AppStore, id: string): Recipe | undefined {
-  if (!store.hasRow('recipes', id)) {
+type AppTables = AppSchemas[0];
+
+/** The tables a recipe is read from, as `store.getTable` or the `useTable` hook return them. */
+export type RecipeTables = Readonly<{
+  recipes: Table<AppTables, 'recipes'>;
+  recipeIngredients: Table<AppTables, 'recipeIngredients'>;
+  recipeSteps: Table<AppTables, 'recipeSteps'>;
+}>;
+
+/** Builds a recipe with its ingredients and steps in order, or undefined if it doesn't exist. */
+export function recipeFromTables(id: string, tables: RecipeTables): Recipe | undefined {
+  const row = tables.recipes[id];
+  if (row === undefined) {
     return undefined;
   }
-  const row = store.getRow('recipes', id);
-  const ingredients = childRowIds(store, 'recipeIngredients', id)
-    .map((rowId) => store.getRow('recipeIngredients', rowId))
+  const ingredients = Object.values(tables.recipeIngredients)
+    .filter((line) => line.recipeId === id)
     .sort((a, b) => a.position - b.position)
     .map(({ quantity, unit, ingredientName, note, scalable }) => ({
       quantity,
@@ -178,11 +189,20 @@ export function getRecipe(store: AppStore, id: string): Recipe | undefined {
       note,
       scalable,
     }));
-  const steps = childRowIds(store, 'recipeSteps', id)
-    .map((rowId) => store.getRow('recipeSteps', rowId))
+  const steps = Object.values(tables.recipeSteps)
+    .filter((step) => step.recipeId === id)
     .sort((a, b) => a.position - b.position)
     .map((step) => step.text);
   return { id, ...row, ingredients, steps };
+}
+
+/** Reads a recipe with its ingredients and steps in order, or undefined. */
+export function getRecipe(store: AppStore, id: string): Recipe | undefined {
+  return recipeFromTables(id, {
+    recipes: store.getTable('recipes'),
+    recipeIngredients: store.getTable('recipeIngredients'),
+    recipeSteps: store.getTable('recipeSteps'),
+  });
 }
 
 /** Lists every recipe id, newest first. */

@@ -10,7 +10,7 @@ module.exports = defineConfig([
   {
     rules: {
       // One import statement per module (merge `import { a }` and `import { b }`).
-      'import/no-duplicates': 'error',
+      'import/no-duplicates': ['error', { 'prefer-inline': true }],
       // Component props must be read-only (`Readonly<Props>` or `readonly` fields).
       'react/prefer-read-only-props': 'error',
       // Write `{ bold }`, not `{ bold: bold }`.
