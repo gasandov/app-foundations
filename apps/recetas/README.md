@@ -8,7 +8,7 @@ From the repository root:
 
 ```bash
 pnpm install
-pnpm --filter @app-foundations/recetas start   # then press w for web, or scan the QR code with Expo Go
+pnpm --filter @apps/recetas start   # then press w for web, or scan the QR code with Expo Go
 ```
 
 ## Checks
