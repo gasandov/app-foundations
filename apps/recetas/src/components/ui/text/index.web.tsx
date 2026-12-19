@@ -22,14 +22,14 @@ const Text = React.forwardRef<React.ComponentRef<'span'>, ITextProps>(function T
   return (
     <span
       className={textStyle({
-        isTruncated: isTruncated as boolean,
-        bold: bold as boolean,
-        underline: underline as boolean,
-        strikeThrough: strikeThrough as boolean,
+        isTruncated: isTruncated,
+        bold: bold,
+        underline: underline,
+        strikeThrough: strikeThrough,
         size,
-        sub: sub as boolean,
-        italic: italic as boolean,
-        highlight: highlight as boolean,
+        sub: sub,
+        italic: italic,
+        highlight: highlight,
         class: className,
       })}
       {...props}

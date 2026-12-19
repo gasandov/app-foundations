@@ -6,6 +6,8 @@ import { withUniwind } from 'uniwind';
 import { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { PrimitiveIcon, IPrimitiveIcon, Svg } from '@gluestack-ui/core/icon/creator';
 
+// Type assertion kept on purpose: @gluestack-ui/core's createIcon returns a ref type that
+// TypeScript can't match with react-native-svg's Svg, so removing it fails the type check.
 export const UIIcon = createIcon({
   Root: PrimitiveIcon,
 }) as React.ForwardRefExoticComponent<
@@ -52,6 +54,8 @@ export { Icon };
 type ParameterTypes = Omit<Parameters<typeof createIcon>[0], 'Root'>;
 
 const createIconUI = ({ ...props }: ParameterTypes) => {
+  // Type assertion kept on purpose: @gluestack-ui/core's createIcon returns a ref type that
+  // TypeScript can't match with react-native-svg's Svg, so removing it fails the type check.
   const UIIconCreateIcon = createIcon({
     Root: Svg,
     ...props,

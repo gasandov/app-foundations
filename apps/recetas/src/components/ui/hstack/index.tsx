@@ -14,7 +14,7 @@ const HStack = React.forwardRef<React.ComponentRef<typeof View>, IHStackProps>(f
     <View
       className={hstackStyle({
         space,
-        reversed: reversed as boolean,
+        reversed: reversed,
         class: className,
       })}
       {...props}

@@ -14,7 +14,7 @@ const VStack = React.forwardRef<React.ComponentRef<typeof View>, IVStackProps>(f
     <View
       className={vstackStyle({
         space,
-        reversed: reversed as boolean,
+        reversed: reversed,
         class: className,
       })}
       {...props}
