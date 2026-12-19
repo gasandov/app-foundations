@@ -11,4 +11,4 @@ const TypedUiReact = UiReact as UiReact.WithSchemas<AppSchemas>;
  * Reactive reads from the app store. Each hook re-renders only the component
  * that calls it, and only when the data it reads changes.
  */
-export const { Provider: TinyBaseProvider, useRow, useTable } = TypedUiReact;
+export const { Provider: TinyBaseProvider, useTable } = TypedUiReact;

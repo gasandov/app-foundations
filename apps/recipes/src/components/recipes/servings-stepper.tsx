@@ -1,3 +1,5 @@
+import { AccessibilityInfo } from 'react-native';
+
 import { Button, ButtonText } from '@/components/ui/button';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
@@ -11,17 +13,24 @@ type ServingsStepperProps = Readonly<{
 
 /** "Porciones" selector: − and + buttons around the current number of servings. */
 export function ServingsStepper({ servings, onChange }: ServingsStepperProps) {
+  function change(step: number) {
+    const next = stepServings(servings, step);
+    onChange(next);
+    // Android reads the live region; iOS needs an explicit announcement.
+    AccessibilityInfo.announceForAccessibility(es.recipeDetail.servingsValue(next));
+  }
+
   return (
     <HStack space="md" className="items-center">
       <Text bold>{es.recipeDetail.servings}</Text>
       <Button
-        size="sm"
         variant="outline"
+        className="min-h-11 min-w-11"
         accessibilityLabel={es.recipeDetail.fewerServings}
         isDisabled={servings <= MIN_SERVINGS}
-        onPress={() => onChange(stepServings(servings, -1))}
+        onPress={() => change(-1)}
       >
-        <ButtonText>−</ButtonText>
+        <ButtonText>{es.recipeDetail.decrease}</ButtonText>
       </Button>
       <Text
         size="lg"
@@ -33,13 +42,13 @@ export function ServingsStepper({ servings, onChange }: ServingsStepperProps) {
         {servings}
       </Text>
       <Button
-        size="sm"
         variant="outline"
+        className="min-h-11 min-w-11"
         accessibilityLabel={es.recipeDetail.moreServings}
         isDisabled={servings >= MAX_SERVINGS}
-        onPress={() => onChange(stepServings(servings, 1))}
+        onPress={() => change(1)}
       >
-        <ButtonText>+</ButtonText>
+        <ButtonText>{es.recipeDetail.increase}</ButtonText>
       </Button>
     </HStack>
   );

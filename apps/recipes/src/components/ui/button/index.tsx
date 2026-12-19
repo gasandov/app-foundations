@@ -185,32 +185,24 @@ type IButtonIcon = Readonly<
 const ButtonIcon = React.forwardRef<React.ComponentRef<typeof UIButton.Icon>, IButtonIcon>(
   ({ className, size, ...props }, ref) => {
     const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
-    if (typeof size === 'number') {
-      return (
-        <UIButton.Icon
-          ref={ref}
-          {...props}
-          className={buttonIconStyle({ class: className })}
-          size={size}
-        />
-      );
-    } else if ((props.height !== undefined || props.width !== undefined) && size === undefined) {
-      return (
-        <UIButton.Icon ref={ref} {...props} className={buttonIconStyle({ class: className })} />
-      );
-    }
-    return (
-      <UIButton.Icon
-        {...props}
-        className={buttonIconStyle({
-          parentVariants: {
-            size: parentSize,
-            variant: parentVariant,
-          },
+    // A numeric size, or an explicit height/width, sizes the icon itself; otherwise it
+    // follows the button's size and variant.
+    const sizedByProps =
+      typeof size === 'number' ||
+      ((props.height !== undefined || props.width !== undefined) && size === undefined);
+    const iconClassName = sizedByProps
+      ? buttonIconStyle({ class: className })
+      : buttonIconStyle({
+          parentVariants: { size: parentSize, variant: parentVariant },
           size,
           class: className,
-        })}
+        });
+    return (
+      <UIButton.Icon
         ref={ref}
+        {...props}
+        className={iconClassName}
+        size={typeof size === 'number' ? size : undefined}
       />
     );
   },

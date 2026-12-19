@@ -1,7 +1,6 @@
 import React from 'react';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { View } from 'react-native';
-import type { ViewProps } from 'react-native';
+import { View, type ViewProps } from 'react-native';
 import { hstackStyle } from './styles';
 
 type IHStackProps = Readonly<ViewProps & VariantProps<typeof hstackStyle>>;

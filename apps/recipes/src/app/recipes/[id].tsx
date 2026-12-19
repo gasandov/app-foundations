@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { ServingsStepper } from '@/components/recipes/servings-stepper';
@@ -11,20 +11,21 @@ import { es } from '@/i18n/es';
 import { ingredientText } from '@/lib/ingredient-text';
 import { recipeDetails } from '@/lib/recipe-details';
 import { scaleIngredients } from '@/lib/scaling';
-import { useRow, useTable } from '@/store/hooks';
-import { getRecipe, type Recipe } from '@/store/recipes';
-import { useAppStore } from '@/store/store-provider';
+import { stepServings } from '@/lib/servings';
+import { useTable } from '@/store/hooks';
+import { recipeFromTables, type Recipe } from '@/store/recipes';
 
 export default function RecipeDetailScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
-  const store = useAppStore();
-
-  // Subscribe to the rows this screen shows, so it re-renders when they change.
-  useRow('recipes', id);
-  useTable('recipeIngredients');
-  useTable('recipeSteps');
-  const recipe = getRecipe(store, id);
+  // Reactive reads: the screen re-renders when these tables change.
+  const recipes = useTable('recipes');
+  const recipeIngredients = useTable('recipeIngredients');
+  const recipeSteps = useTable('recipeSteps');
+  const recipe = useMemo(
+    () => recipeFromTables(id, { recipes, recipeIngredients, recipeSteps }),
+    [id, recipes, recipeIngredients, recipeSteps],
+  );
 
   if (recipe === undefined) {
     return (
@@ -34,12 +35,12 @@ export default function RecipeDetailScreen() {
       </VStack>
     );
   }
-  // Keyed by id so the servings reset when another recipe opens.
-  return <RecipeDetail key={recipe.id} recipe={recipe} />;
+  // Keyed so the servings reset when another recipe opens or its base servings change.
+  return <RecipeDetail key={`${recipe.id}-${recipe.baseServings}`} recipe={recipe} />;
 }
 
 function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
-  const [servings, setServings] = useState(recipe.baseServings);
+  const [servings, setServings] = useState(() => stepServings(recipe.baseServings, 0));
   const ingredients = scaleIngredients(recipe.ingredients, recipe.baseServings, servings);
   const details = recipeDetails(recipe);
 
@@ -62,8 +63,12 @@ function RecipeDetail({ recipe }: Readonly<{ recipe: Recipe }>) {
         </Heading>
         {ingredients.map((line, index) => (
           <HStack key={`${index}-${line.ingredientName}`} space="xs" className="flex-wrap">
-            <Text>• {ingredientText(line)}</Text>
-            {line.note === '' ? null : <Text className="text-muted-foreground">({line.note})</Text>}
+            <Text>{es.recipeDetail.ingredientLine(ingredientText(line))}</Text>
+            {line.note === '' ? null : (
+              <Text className="text-muted-foreground">
+                {es.recipeDetail.ingredientNote(line.note)}
+              </Text>
+            )}
           </HStack>
         ))}
       </VStack>

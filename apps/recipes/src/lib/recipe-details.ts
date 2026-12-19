@@ -11,5 +11,5 @@ export type RecipeDetailsInput = Readonly<{
 export function recipeDetails({ cuisine, course, prepMinutes, cookMinutes }: RecipeDetailsInput) {
   const totalMinutes = (prepMinutes ?? 0) + (cookMinutes ?? 0);
   const time = totalMinutes > 0 ? es.recipes.minutes(totalMinutes) : '';
-  return [cuisine, course, time].filter((part) => part !== '').join(' · ');
+  return [cuisine, course, time].filter((part) => part !== '').join(es.recipes.detailsSeparator);
 }

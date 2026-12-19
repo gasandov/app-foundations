@@ -15,25 +15,23 @@ function tabIcon(name: IconName) {
   };
 }
 
+const TABS: readonly { name: string; title: string; icon: IconName }[] = [
+  { name: 'index', title: es.tabs.recipes, icon: 'book-outline' },
+  { name: 'menu', title: es.tabs.menu, icon: 'calendar-outline' },
+  { name: 'grocery-list', title: es.tabs.groceryList, icon: 'cart-outline' },
+  { name: 'settings', title: es.tabs.settings, icon: 'settings-outline' },
+];
+
 export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: es.tabs.recipes, tabBarIcon: tabIcon('book-outline') }}
-      />
-      <Tabs.Screen
-        name="menu"
-        options={{ title: es.tabs.menu, tabBarIcon: tabIcon('calendar-outline') }}
-      />
-      <Tabs.Screen
-        name="grocery-list"
-        options={{ title: es.tabs.groceryList, tabBarIcon: tabIcon('cart-outline') }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{ title: es.tabs.settings, tabBarIcon: tabIcon('settings-outline') }}
-      />
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{ title: tab.title, tabBarIcon: tabIcon(tab.icon) }}
+        />
+      ))}
     </Tabs>
   );
 }

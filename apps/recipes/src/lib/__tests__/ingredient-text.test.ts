@@ -13,6 +13,8 @@ describe('ingredientText', () => {
     [{ quantity: 1, unit: 'cup', ingredientName: 'arroz' }, '1 taza de arroz'],
     [{ quantity: 2, unit: null, ingredientName: 'huevos' }, '2 huevos'],
     [{ quantity: null, unit: null, ingredientName: 'sal', scalable: false }, 'sal'],
+    [{ quantity: 0.5, unit: 'cup', ingredientName: 'leche' }, '½ taza de leche'],
+    [{ quantity: 0, unit: 'g', ingredientName: 'azúcar' }, '0 g de azúcar'],
   ])('%o is shown as %s', (overrides, expected) => {
     expect(ingredientText(line(overrides))).toBe(expected);
   });
