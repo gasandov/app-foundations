@@ -2,11 +2,16 @@ import { es } from '@/i18n/es';
 
 import type { Amount } from './scaling';
 
-const FRACTIONS: Record<string, string> = { '0.25': '¼', '0.5': '½', '0.75': '¾' };
+const FRACTIONS: Readonly<Partial<Record<string, string>>> = {
+  '0.25': '¼',
+  '0.5': '½',
+  '0.75': '¾',
+};
 
 /**
  * Writes a number the way a Mexican recipe would: quarters and halves as
  * fractions ("1 ½"), anything else with a decimal point ("1.25").
+ * Expects an amount already rounded with `roundAmount`, so zero or more.
  */
 export function formatQuantity(quantity: number): string {
   const whole = Math.floor(quantity);
@@ -23,8 +28,8 @@ function usesDecimals(unit: Amount['unit']): boolean {
 }
 
 /**
- * Formats an amount with its Spanish unit label, singular up to 1 and plural
- * above: "½ taza", "1 taza", "1 ½ tazas", "500 g". Without a unit only the
+ * Formats an amount with its Spanish unit label, singular above 0 up to 1 and
+ * plural otherwise: "½ taza", "1 taza", "1 ½ tazas", "500 g". Without a unit only the
  * number is shown ("2"), for lines like "2 huevos".
  */
 export function formatAmount({ quantity, unit }: Amount): string {

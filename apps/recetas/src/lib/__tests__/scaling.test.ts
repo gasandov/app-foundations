@@ -24,6 +24,7 @@ describe('scaleFactor', () => {
     [4, 0],
     [-1, 4],
     [Number.NaN, 4],
+    [4, Number.POSITIVE_INFINITY],
   ])('rejects base %s and servings %s', (base, servings) => {
     expect(() => scaleFactor(base, servings)).toThrow();
   });
@@ -62,6 +63,16 @@ describe('scaleIngredients', () => {
       { quantity: 3, unit: null },
       { quantity: 1.15, unit: 'l' },
     ]);
+  });
+
+  it('shows 999.6 g as 1 kg, not 1000 g', () => {
+    const [result] = scaleIngredients([line({ quantity: 499.8, unit: 'g' })], 1, 2);
+    expect(result).toMatchObject({ quantity: 1, unit: 'kg' });
+  });
+
+  it('rounds a float-sensitive kg value to the nearest 50 g', () => {
+    const [result] = scaleIngredients([line({ quantity: 1.125, unit: 'kg' })], 1, 1);
+    expect(result.quantity).toBe(1.15);
   });
 
   it('keeps the other fields of a line', () => {
@@ -123,6 +134,11 @@ const roundCases: [Amount, number][] = [
 describe('roundAmount', () => {
   it.each(roundCases)('%o rounds to %s', (amount, expected) => {
     expect(roundAmount(amount).quantity).toBe(expected);
+  });
+
+  it('rejects a quantity that is not a finite number', () => {
+    expect(() => roundAmount({ quantity: Number.NaN, unit: 'g' })).toThrow();
+    expect(() => roundAmount({ quantity: Number.POSITIVE_INFINITY, unit: 'g' })).toThrow();
   });
 
   it('keeps zero as zero', () => {

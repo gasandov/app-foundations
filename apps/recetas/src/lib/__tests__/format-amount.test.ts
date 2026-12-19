@@ -9,6 +9,9 @@ describe('formatQuantity', () => {
     [1.75, '1 ¾'],
     [2.5, '2 ½'],
     [1.2, '1.2'],
+    [0, '0'],
+    [0.33, '0.33'],
+    [0.999, '1'],
   ])('%s is written %s', (quantity, expected) => {
     expect(formatQuantity(quantity)).toBe(expected);
   });

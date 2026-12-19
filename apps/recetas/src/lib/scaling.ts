@@ -2,21 +2,25 @@ import type { IngredientLine } from '@/store/recipes';
 
 import type { UnitCode } from './units';
 
-export type Amount = {
+export type Amount = Readonly<{
   quantity: number;
   unit: UnitCode | null;
-};
+}>;
+
+function isPositive(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
+}
 
 /** How much to multiply a recipe by: chosen servings ÷ base servings. */
 export function scaleFactor(baseServings: number, servings: number): number {
-  if (!(baseServings > 0) || !(servings > 0)) {
+  if (!isPositive(baseServings) || !isPositive(servings)) {
     throw new Error('Servings must be positive numbers');
   }
   return servings / baseServings;
 }
 
 /** Metric units that convert into a bigger one at 1000 (g → kg, ml → l). */
-const METRIC: Partial<Record<UnitCode, { small: UnitCode; big: UnitCode }>> = {
+const METRIC: Readonly<Partial<Record<UnitCode, { small: UnitCode; big: UnitCode }>>> = {
   g: { small: 'g', big: 'kg' },
   kg: { small: 'g', big: 'kg' },
   ml: { small: 'ml', big: 'l' },
@@ -52,6 +56,9 @@ function roundTo(value: number, step: number): number {
  * - pinches: whole.
  */
 export function roundAmount({ quantity, unit }: Amount): Amount {
+  if (!Number.isFinite(quantity)) {
+    throw new Error('Quantity must be a finite number');
+  }
   if (quantity <= 0) {
     return { quantity: 0, unit };
   }
@@ -89,7 +96,10 @@ export function scaleLine(line: IngredientLine, factor: number): IngredientLine 
   if (!line.scalable || line.quantity === null) {
     return line;
   }
-  const scaled = roundAmount(readableUnit({ quantity: line.quantity * factor, unit: line.unit }));
+  // Round, then pick the readable unit and round again in it, so 999.6 g
+  // becomes 1 kg rather than 1000 g.
+  const rounded = roundAmount(readableUnit({ quantity: line.quantity * factor, unit: line.unit }));
+  const scaled = roundAmount(readableUnit(rounded));
   return { ...line, ...scaled };
 }
 
@@ -98,7 +108,7 @@ export function scaleIngredients(
   lines: readonly IngredientLine[],
   baseServings: number,
   servings: number,
-): IngredientLine[] {
+): readonly IngredientLine[] {
   const factor = scaleFactor(baseServings, servings);
   return lines.map((line) => scaleLine(line, factor));
 }
