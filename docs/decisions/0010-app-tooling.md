@@ -5,7 +5,7 @@
 - **Decided by:** owner
 
 ## Context
-Before scaffolding Recetas (and future Expo apps in this monorepo), the owner chose the supporting tools. All are free and open source.
+Before scaffolding the Recipes app (and future Expo apps in this monorepo), the owner chose the supporting tools. All are free and open source.
 
 ## Options considered
 For UI, gluestack-ui v5, React Native Paper, Tamagui v2 and React Native Reusables were compared; gluestack-ui and Tamagui in depth. For the rest, Expo's standard choices were proposed.

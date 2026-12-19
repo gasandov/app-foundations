@@ -1,6 +1,6 @@
-# Recetas
+# Recipes
 
-Spanish-language recipes, weekly menu and grocery list app. Rules: [CLAUDE.md](CLAUDE.md). Spec: [docs/specs/recetas-v1.md](../../docs/specs/recetas-v1.md).
+Spanish-language recipes, weekly menu and grocery list app. Rules: [CLAUDE.md](CLAUDE.md). Spec: [docs/specs/recipes-v1.md](../../docs/specs/recipes-v1.md).
 
 ## Run it
 
@@ -8,7 +8,7 @@ From the repository root:
 
 ```bash
 pnpm install
-pnpm --filter @apps/recetas start   # then press w for web, or scan the QR code with Expo Go
+pnpm --filter @apps/recipes start   # then press w for web, or scan the QR code with Expo Go
 ```
 
 ## Checks

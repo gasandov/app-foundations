@@ -1,4 +1,4 @@
-# Recetas — v1 spec
+# Recipes app — v1 spec
 
 - **Status:** Approved
 - **Owner approval:** 2026-12-18 (PRs 2 and 3 merged)
@@ -70,7 +70,7 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 2. CHEF agent with the provider switch.
 3. Optional sign-in (Google) and sync across devices.
 4. Assisted import from Instagram and Facebook.
-5. Later: Recetas as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
+5. Later: the Recipes app as an MCP connector, so users can plan menus from their own AI assistant (e.g. Claude) using their own subscription. Explore after CHEF works.
 6. Later: Sign in with Apple, once the Apple Developer membership exists.
 
 ## Tasks
@@ -87,7 +87,7 @@ Nutrition facts, sharing recipes between users, store price lookup or online ord
 ### Milestone 1: core app, on-device, no account
 Each task is one PR. The app works offline throughout, since all data is on the device.
 
-- [x] **1. Scaffold the app.** `apps/recetas` Expo app (TypeScript, Expo Router) inside pnpm workspaces; tabs Recetas, Menú, Lista de compras, Ajustes with placeholder screens; Spanish strings module; gluestack-ui set up with a shared theme; lint, type check and Jest wired into CI. *Done when:* the app opens on a phone (Expo Go) and web, and CI runs lint, types and tests.
+- [x] **1. Scaffold the app.** `apps/recipes` Expo app (TypeScript, Expo Router) inside pnpm workspaces; tabs Recetas, Menú, Lista de compras, Ajustes with placeholder screens; Spanish strings module; gluestack-ui set up with a shared theme; lint, type check and Jest wired into CI. *Done when:* the app opens on a phone (Expo Go) and web, and CI runs lint, types and tests.
 - [x] **2. Data store.** TinyBase store and schema for recipes, recipe ingredients, ingredients, favorites, menus, menu items and grocery items; persisted with expo-sqlite on phones and browser storage on web; UUID helper; a few sample recipes on first launch. *Tests:* schema, create/read/update/delete helpers.
 - [ ] **3. Scaling and units logic.** Pure functions: scale quantities by servings, skip "al gusto" lines, convert g↔kg and ml↔l, keep tazas/cucharadas, round per unit. *Tests:* the 500 g → 4 servings → 1 kg for 8 example, rounding, eggs/pieces, mixed units.
 - [ ] **4. Recipe list and detail.** Recetas list with search by name; Detalle de receta with "Porciones" selector showing scaled ingredients and steps. *Manual check:* list, open, change servings.

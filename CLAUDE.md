@@ -3,7 +3,7 @@
 This repository is a monorepo that holds a reusable development kit and every app built with it.
 
 ## Layout
-- `apps/<name>/` — one folder per app (first app: `apps/recetas`). Each app may add its own `CLAUDE.md` with app-specific rules.
+- `apps/<name>/` — one folder per app (first app: `apps/recipes`). Each app may add its own `CLAUDE.md` with app-specific rules.
 - `packages/<name>/` — code shared by more than one app.
 - `docs/` — workflow, decision records (`docs/decisions/`) and specs (`docs/specs/`).
 - `.claude/skills/` and `.claude/agents/` — the reusable development cycle.
